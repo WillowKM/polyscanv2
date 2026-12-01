@@ -1914,7 +1914,7 @@
         "noBuyMaxCents": 85,
         "yesBuyMinCents": 90,
         "yesBuyMaxCents": 99,
-        "bracketPosition": "any",
+        "bracketPosition": "outside",
         "avoidPredicted": true,
         "skipUnstable": true,
         "onePerCityPerDay": true,

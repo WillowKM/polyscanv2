@@ -1912,7 +1912,7 @@
         ],
         "noBuyMinCents": 80,
         "noBuyMaxCents": 83,
-        "yesBuyMinCents": 80,
+        "yesBuyMinCents": null,
         "yesBuyMaxCents": null,
         "bracketPosition": "outside",
         "avoidPredicted": true,

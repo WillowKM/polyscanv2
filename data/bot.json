@@ -95,14 +95,15 @@
           "bracketLabel": "42-43°F",
           "stake": 1000,
           "entryPriceCents": 90,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-01T00:01:47.818Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-01T19:56:58.236Z",
+          "profit": 111.1111,
+          "autoResolved": true
         },
         {
           "id": "1796144520218-qw1om",
@@ -1201,14 +1202,15 @@
           "bracketLabel": "42-43°F",
           "stake": 22.11,
           "entryPriceCents": 90,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-01T00:01:48.496Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-01T19:57:00.173Z",
+          "profit": 2.4567,
+          "autoResolved": true
         },
         {
           "id": "1796144520261-hp9mf",

@@ -3120,18 +3120,24 @@ async function botGithubPutFile(data) {
   const json = await res.json();
   BOT_SHA = json.content?.sha || BOT_SHA;
 }
+function botMigrateAll(data) {
+  for (const acc of Object.values(data.accounts || {})) {
+    if (acc.settings && botMigrateSettings(acc.settings)) console.log(`[Nyamcoder x MBE] "${acc.name}" upgraded to inputs-only settings (was strategy ${acc.settings.legacyStrategy})`);
+  }
+}
 async function loadBot() {
   if (BOT_CACHE) return BOT_CACHE;
   if (GITHUB_TOKEN && GITHUB_PERSISTENCE_ENABLED) {
     try {
       const data = await botGithubGetFile();
-      if (data) { if (!data.accounts) data.accounts = {}; BOT_CACHE = data; return BOT_CACHE; }
+      if (data) { if (!data.accounts) data.accounts = {}; botMigrateAll(data); BOT_CACHE = data; return BOT_CACHE; }
     } catch (e) { console.error('[Bot GitHub storage] load failed, falling back to local disk:', e.message); }
   }
   try {
     const raw = fs.readFileSync(BOT_FILE, 'utf8');
     const data = JSON.parse(raw);
     if (!data.accounts) data.accounts = {};
+    botMigrateAll(data);
     BOT_CACHE = data;
   } catch (e) {
     BOT_CACHE = { accounts: {} };
@@ -3148,19 +3154,22 @@ async function saveBot(data) {
 
 function defaultBotSettings() {
   return {
-    strategy: '3',              // '1'..'7' — see STRATEGY LIST below
-    cities: [],                 // empty = every StationEdge-mapped city
-    minTradeAmount: 5,          // $ stake per leg (also the per-leg cap for arb splits, see Strategy 6)
-    maxOpenOrders: 10,
-    maxSpreadCents: 3,          // CLOB bid/ask spread cap; set 0/null to disable and rely on volume only
-    minVolumeFallback: 500,     // used whenever the CLOB book isn't reachable for a bracket
+    engine: 'inputs',           // inputs-only: no strategies, these settings decide everything
+    marketType: 'high',         // 'high' = Highest temperature markets
+    cities: [],                 // empty = every city
+    tradeSides: ['NO'],         // 'NO', 'YES' or both
     noBuyMinCents: 90, noBuyMaxCents: 97,
     yesBuyMinCents: 90, yesBuyMaxCents: 99,
-    minEdgePct: 10,             // Strategy 5 only
-    qualifyTiers: ['EDGE', 'FAIR VALUE'], // Strategy 5 only — which opportunities tags to act on
-    requireStableDrift: false,  // Strategy 5 only
-    minHistoricalN: 0,          // Strategy 5 only — skip cities with too few logged trades to trust
-    alignedYesMinCents: 60,     // Strategy 7 only — how "aligned" the market must already be
+    bracketPosition: 'any',     // 'any' | 'outside' | 'lower' | 'higher' (vs the 2 favourite brackets)
+    avoidPredicted: false,      // never buy No on the scanner's forecast-high bracket
+    skipUnstable: false,        // skip cities whose stability check is RED
+    onePerCityPerDay: false,
+    maxTradesPerDay: 0,         // 0 = no limit
+    requireDoubleBracket: false, // only trade when 2+ brackets are priced 20-50%
+    minTradeAmount: 5,          // $ stake per trade
+    maxOpenOrders: 10,
+    maxSpreadCents: 3,          // CLOB bid/ask spread cap; 0 = rely on volume only
+    minVolumeFallback: 500,     // used whenever the CLOB book isn't reachable for a bracket
     exitMode: 'hold',           // 'hold' | 'target' | 'scalp'
     targetUnit: 'cents', targetValue: 5,     // single cashout once hit
     scalpUnit: 'cents', scalpStep: 10, reBuyAfterScalp: true, // repeat cashout+rebuy every step
@@ -3187,246 +3196,177 @@ function botAccountBalance(acc) {
   };
 }
 
-// ── STRATEGY LIST ─────────────────────────────────────────────────────────
-// 1 — Tail No 90c+ (calculator's Strategy 1: No price 91-97c)
-// 2 — Paired Yes+No 90c+ near close (calculator's Strategy 2)
-// 3 — Barbell: 2 mid Yes legs + tail No legs (calculator's Strategy 3)
-// 4 — No 90c+ outside the barbell (does NOT require a full 2-leg barbell to exist)
-// 5 — StationEdge Opportunities: model vs market, EDGE/FAIR VALUE/OUTLIER
-// 6 — StationEdge Advance Scan: full-bracket arbitrage only (top-3 screen is informational, not auto-traded)
-// 7 — Aligned Yes: model's own barbell bracket where market price already confirms it
-// 8 — No 90c+ below the predicted high only (excludes the outlier-upside brackets that caused past losses)
-// 9 — Double Yes x SE: YES only, both StationEdge forecast-pair brackets, manual-pick cities only
+// ── INPUTS-ONLY ENGINE ────────────────────────────────────────────────────
+// No strategies: the account's inputs alone decide what gets traded.
+//   marketType        'high' (Highest temperature markets; 'low' comes later)
+//   tradeSides        ['NO'] / ['YES'] / both — each side has its own price range
+//   bracketPosition   'any' | 'outside' | 'lower' | 'higher' — compared with the
+//                     2 favourite brackets (the 2 highest probabilities)
+//   avoidPredicted    never buy NO on the bracket holding the scanner's forecast high
+//   skipUnstable      skip cities whose 5-signal stability check is RED
+//   onePerCityPerDay  max 1 new trade per city per SAST day
+//   maxTradesPerDay   max new trades per SAST day (0 = no limit)
+//   requireDoubleBracket  only trade a city when 2+ brackets are priced 20-50%
+//                     (two close favourites) — the rule behind the old strategy 3
 
-async function botCandidatesStrategy1to3(strategyNum, cityNames) {
+// Every city the bot can trade: weather station, local time zone, and group.
+const CITY_INFO = {
+  'Tokyo':        { station: 'RJTT', tz: 'Asia/Tokyo',          group: 'asia' },
+  'Seoul':        { station: 'RKSI', tz: 'Asia/Seoul',          group: 'asia' },
+  'Busan':        { station: 'RKPK', tz: 'Asia/Seoul',          group: 'asia' },
+  'Shanghai':     { station: 'ZSPD', tz: 'Asia/Shanghai',       group: 'asia' },
+  'Beijing':      { station: 'ZBAA', tz: 'Asia/Shanghai',       group: 'asia' },
+  'Shenzhen':     { station: 'ZGSZ', tz: 'Asia/Shanghai',       group: 'asia' },
+  'Guangzhou':    { station: 'ZGGG', tz: 'Asia/Shanghai',       group: 'asia' },
+  'Chengdu':      { station: 'ZUUU', tz: 'Asia/Shanghai',       group: 'asia' },
+  'Chongqing':    { station: 'ZUCK', tz: 'Asia/Shanghai',       group: 'asia' },
+  'Wuhan':        { station: 'ZHHH', tz: 'Asia/Shanghai',       group: 'asia' },
+  'Hong Kong':    { station: 'VHHH', tz: 'Asia/Hong_Kong',      group: 'asia' },
+  'Taipei':       { station: 'RCTP', tz: 'Asia/Taipei',         group: 'asia' },
+  'Singapore':    { station: 'WSSS', tz: 'Asia/Singapore',      group: 'asia' },
+  'Kuala Lumpur': { station: 'WMKK', tz: 'Asia/Kuala_Lumpur',   group: 'asia' },
+  'Jakarta':      { station: 'WIII', tz: 'Asia/Jakarta',        group: 'asia' },
+  'Manila':       { station: 'RPLL', tz: 'Asia/Manila',         group: 'asia' },
+  'Lucknow':      { station: 'VILK', tz: 'Asia/Kolkata',        group: 'asia' },
+  'Karachi':      { station: 'OPKC', tz: 'Asia/Karachi',        group: 'asia' },
+  'Amsterdam':    { station: 'EHAM', tz: 'Europe/Amsterdam',    group: 'europe' },
+  'Paris':        { station: 'LFPB', tz: 'Europe/Paris',        group: 'europe' },
+  'London':       { station: 'EGLC', tz: 'Europe/London',       group: 'europe' },
+  'Madrid':       { station: 'LEMD', tz: 'Europe/Madrid',       group: 'europe' },
+  'Milan':        { station: 'LIML', tz: 'Europe/Rome',         group: 'europe' },
+  'Munich':       { station: 'EDDM', tz: 'Europe/Berlin',       group: 'europe' },
+  'Warsaw':       { station: 'EPWA', tz: 'Europe/Warsaw',       group: 'europe' },
+  'Helsinki':     { station: 'EFHK', tz: 'Europe/Helsinki',     group: 'europe' },
+  'Moscow':       { station: 'UUEE', tz: 'Europe/Moscow',       group: 'europe' },
+  'Istanbul':     { station: 'LTFM', tz: 'Europe/Istanbul',     group: 'europe' },
+  'Ankara':       { station: 'LTAC', tz: 'Europe/Istanbul',     group: 'europe' },
+  'Tel Aviv':     { station: 'LLBG', tz: 'Asia/Jerusalem',      group: 'europe' },
+  'Jeddah':       { station: 'OEJN', tz: 'Asia/Riyadh',         group: 'europe' },
+  'New York':     { station: 'KLGA', tz: 'America/New_York',    group: 'americas' },
+  'Atlanta':      { station: 'KATL', tz: 'America/New_York',    group: 'americas' },
+  'Miami':        { station: 'KMIA', tz: 'America/New_York',    group: 'americas' },
+  'Toronto':      { station: 'CYYZ', tz: 'America/Toronto',     group: 'americas' },
+  'Chicago':      { station: 'KORD', tz: 'America/Chicago',     group: 'americas' },
+  'Houston':      { station: 'KHOU', tz: 'America/Chicago',     group: 'americas' },
+  'Dallas':       { station: 'KDFW', tz: 'America/Chicago',     group: 'americas' },
+  'Austin':       { station: 'KAUS', tz: 'America/Chicago',     group: 'americas' },
+  'Denver':       { station: 'KBKF', tz: 'America/Denver',      group: 'americas' },
+  'Seattle':      { station: 'KSEA', tz: 'America/Los_Angeles', group: 'americas' },
+  'San Francisco':{ station: 'KSFO', tz: 'America/Los_Angeles', group: 'americas' },
+  'Los Angeles':  { station: 'KLAX', tz: 'America/Los_Angeles', group: 'americas' },
+  'Mexico City':  { station: 'MMMX', tz: 'America/Mexico_City', group: 'americas' },
+  'Panama City':  { station: 'MPTO', tz: 'America/Panama',      group: 'americas' },
+  'Sao Paulo':    { station: 'SBGR', tz: 'America/Sao_Paulo',   group: 'americas' },
+  'Buenos Aires': { station: 'SABE', tz: 'America/Argentina/Buenos_Aires', group: 'americas' },
+  'Cape Town':    { station: 'FACT', tz: 'Africa/Johannesburg', group: 'other' },
+  'Lagos':        { station: 'DNMM', tz: 'Africa/Lagos',        group: 'other' },
+  'Wellington':   { station: 'NZWN', tz: 'Pacific/Auckland',    group: 'other' },
+};
+const CITY_GROUP_LABELS = { asia: 'Asia', europe: 'Europe & Middle East', americas: 'Americas', other: 'Other' };
+
+// Bracket label -> { min, max } (handles "72-73°F", "11°C", "14°C or higher", "6°C or below", "-2°C").
+function botBracketRange(label) {
+  const t = String(label || '').replace(/°/g, '');
+  const range = t.match(/(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)/);
+  if (range) return { min: Number(range[1]), max: Number(range[2]) };
+  const n = t.match(/-?\d+(?:\.\d+)?/);
+  if (!n) return null;
+  const v = Number(n[0]);
+  if (/or higher|or above|\+/i.test(t)) return { min: v, max: Infinity };
+  if (/or lower|or below|or less/i.test(t)) return { min: -Infinity, max: v };
+  return { min: v, max: v };
+}
+function botBracketSortKey(label) {
+  const r = botBracketRange(label);
+  if (!r) return null;
+  return Number.isFinite(r.min) ? r.min : r.max - 0.5;
+}
+
+// Pure: tags each outcome with its position compared with the 2 favourites.
+function botTagPositions(outcomes) {
+  const valid = outcomes.filter(o => Number.isFinite(o.prob) && botBracketSortKey(o.bracket) !== null)
+    .sort((a, b) => botBracketSortKey(a.bracket) - botBracketSortKey(b.bracket));
+  const favs = [...valid].sort((a, b) => b.prob - a.prob).slice(0, 2);
+  if (!favs.length) return [];
+  const favIdx = favs.map(f => valid.indexOf(f));
+  const lo = Math.min(...favIdx), hi = Math.max(...favIdx);
+  return valid.map((o, i) => ({
+    outcome: o,
+    position: favIdx.includes(i) ? 'favourite' : i < lo ? 'lower' : i > hi ? 'higher' : 'between',
+  }));
+}
+function botPositionAllowed(position, wanted) {
+  if (!wanted || wanted === 'any') return true;
+  if (wanted === 'outside') return position === 'lower' || position === 'higher';
+  return position === wanted;
+}
+// Does the forecast high (already in the bracket's unit) fall in this bracket?
+function botBracketHoldsForecast(label, forecast) {
+  if (!Number.isFinite(forecast)) return false;
+  const r = botBracketRange(label);
+  if (!r) return false;
+  const f = Math.round(forecast);
+  return f >= r.min && f <= r.max;
+}
+
+// Pure: builds the candidate list for one city from its outcomes + inputs.
+function botCityCandidates(city, outcomes, settings, wx) {
+  const sides = Array.isArray(settings.tradeSides) && settings.tradeSides.length ? settings.tradeSides : ['NO'];
+  const forecast = wx && wx.stability ? Number(wx.stability.forecastHigh) : NaN;
   const out = [];
-  for (const city of cityNames) {
-    const poly = await fetchPolymarketEvent(city);
-    if (!poly || !poly.outcomes.length) continue;
-    const s = seStructuralStrategies(poly.outcomes);
-    if (strategyNum === '1') {
-      for (const o of s.s1) out.push({ city, code: null, strategy: '1', side: 'NO', bracket: o.bracket, priceCents: 100 - o.prob, volume: o.volume, outcome: o });
-    } else if (strategyNum === '2') {
-      if (s.s2) {
-        out.push({ city, code: null, strategy: '2', side: 'NO',  bracket: s.s2.no.bracket,  priceCents: 100 - s.s2.no.prob, volume: s.s2.no.volume,  outcome: s.s2.no });
-        out.push({ city, code: null, strategy: '2', side: 'YES', bracket: s.s2.yes.bracket, priceCents: s.s2.yes.prob,      volume: s.s2.yes.volume, outcome: s.s2.yes });
-      }
-    } else if (strategyNum === '3') {
-      if (s.s3) {
-        for (const o of s.s3.legs)     out.push({ city, code: null, strategy: '3', side: 'YES', bracket: o.bracket, priceCents: o.prob,       volume: o.volume, outcome: o });
-        for (const o of s.s3.tailLegs) out.push({ city, code: null, strategy: '3', side: 'NO',  bracket: o.bracket, priceCents: 100 - o.prob, volume: o.volume, outcome: o });
-      }
-    }
+  if (settings.requireDoubleBracket) {
+    const mids = outcomes.filter(o => Number.isFinite(o.prob) && o.prob >= 20 && o.prob <= 50).length;
+    if (mids < 2) return out;
+  }
+  const tagged = botTagPositions(outcomes).filter(x => botPositionAllowed(x.position, settings.bracketPosition));
+  if (sides.includes('YES')) {
+    tagged.filter(x => {
+      const c = x.outcome.prob;
+      return (settings.yesBuyMinCents == null || c >= settings.yesBuyMinCents) && (settings.yesBuyMaxCents == null || c <= settings.yesBuyMaxCents);
+    }).sort((a, b) => b.outcome.prob - a.outcome.prob)
+      .forEach(x => out.push({ city, code: null, side: 'YES', bracket: x.outcome.bracket, priceCents: x.outcome.prob, volume: x.outcome.volume, outcome: x.outcome, position: x.position }));
+  }
+  if (sides.includes('NO')) {
+    tagged.filter(x => {
+      const c = 100 - x.outcome.prob;
+      if (settings.avoidPredicted && botBracketHoldsForecast(x.outcome.bracket, forecast)) return false;
+      return (settings.noBuyMinCents == null || c >= settings.noBuyMinCents) && (settings.noBuyMaxCents == null || c <= settings.noBuyMaxCents);
+    }).sort((a, b) => a.outcome.prob - b.outcome.prob) // highest No price first — same order as the old strategy 3
+      .forEach(x => out.push({ city, code: null, side: 'NO', bracket: x.outcome.bracket, priceCents: 100 - x.outcome.prob, volume: x.outcome.volume, outcome: x.outcome, position: x.position }));
   }
   return out;
 }
 
-function seIsBarbellBracket(hf, range) {
-  if (!hf || !range) return false;
-  return (hf.primaryOutcomesC || []).some(c => {
-    const val = range.unit === 'F' ? (c * 9 / 5 + 32) : c;
-    return val >= range.min - 0.5 && val <= range.max + 0.5;
-  });
-}
-
-async function botCandidatesStrategy4(codes) {
-  const out = [];
-  for (const code of codes) {
-    const meta = STATIONEDGE_STATIONS[code];
-    let station; try { station = await seStation(code); } catch (e) { continue; }
-    const hf = station?.highForecast;
-    const poly = await fetchPolymarketEvent(meta.city);
-    if (!poly || !poly.outcomes.length) continue;
-    for (const o of poly.outcomes) {
-      if (!Number.isFinite(o.prob)) continue;
-      const noCents = 100 - o.prob;
-      if (noCents < 90) continue;
-      const range = seParseBracketRange(o.bracket);
-      if (seIsBarbellBracket(hf, range)) continue; // must sit OUTSIDE the model's own barbell brackets
-      out.push({ city: meta.city, code, strategy: '4', side: 'NO', bracket: o.bracket, priceCents: noCents, volume: o.volume, outcome: o });
-    }
-  }
-  return out;
-}
-
-async function botCandidatesStrategy5(codes, settings) {
-  const edgeStats = await seCityEdgeStats();
-  const out = [];
-  for (const code of codes) {
-    const cityOpp = await seCityOpportunity(code, edgeStats);
-    if (!cityOpp) continue;
-    if (settings.requireStableDrift && cityOpp.driftStatus && cityOpp.driftStatus !== 'stable') continue;
-    if (settings.minHistoricalN && (cityOpp.historicalN || 0) < settings.minHistoricalN) continue;
-    for (const leg of cityOpp.legs) {
-      if (settings.qualifyTiers?.length && !settings.qualifyTiers.includes(leg.qualifies)) continue;
-      if (settings.minEdgePct != null && leg.edgePct < settings.minEdgePct) continue;
-      out.push({ city: cityOpp.city, code, strategy: '5', side: leg.side, bracket: leg.bracket, priceCents: leg.priceCents, volume: leg.volume, edgePct: leg.edgePct, qualifies: leg.qualifies, confidence: cityOpp.confidence, driftStatus: cityOpp.driftStatus, outcome: leg });
-    }
-  }
-  return out;
-}
-
-async function botCandidatesStrategy6(cityNames, settings) {
-  const out = [];
-  for (const city of cityNames) {
-    const data = await fetchPolymarketEventForDate(city, 0);
-    if (!data || !data.outcomes.length) continue;
-    const sorted = data.outcomes.filter(o => Number.isFinite(o.prob)).sort((a, b) => b.prob - a.prob);
-    if (sorted.length < 2) continue;
-    const fullSumCents = sorted.reduce((s, o) => s + o.prob, 0);
-    if (!(fullSumCents > 0 && fullSumCents < ARB_SUM_THRESHOLD_CENTS)) continue;
-    const split = seArbStakeSplit(sorted, settings.minTradeAmount * sorted.length);
-    if (!split || !split.executable) continue;
-    for (const leg of split.legs) {
-      if (leg.stake <= 0) continue;
-      out.push({ city, code: null, strategy: '6', side: 'YES', bracket: leg.bracket, priceCents: leg.priceCents, volume: leg.volume, arbStakeOverride: leg.stake });
-    }
-  }
-  return out;
-}
-
-async function botCandidatesStrategy7(codes, settings) {
-  const out = [];
-  for (const code of codes) {
-    const meta = STATIONEDGE_STATIONS[code];
-    let station; try { station = await seStation(code); } catch (e) { continue; }
-    const hf = station?.highForecast;
-    if (!hf) continue;
-    const poly = await fetchPolymarketEvent(meta.city);
-    if (!poly || !poly.outcomes.length) continue;
-    for (const o of poly.outcomes) {
-      if (!Number.isFinite(o.prob)) continue;
-      const range = seParseBracketRange(o.bracket);
-      if (!seIsBarbellBracket(hf, range)) continue;             // model's own stated forecast bracket
-      if (o.prob < (settings.alignedYesMinCents ?? 60)) continue; // market price also confirms it
-      out.push({ city: meta.city, code, strategy: '7', side: 'YES', bracket: o.bracket, priceCents: o.prob, volume: o.volume, outcome: o });
-    }
-  }
-  return out;
-}
-
-// Strategy 8 — No 90c+ but ONLY below the predicted high. The losing pattern
-// this was built to avoid: a cheap No bracket sitting AT or ABOVE the day's
-// forecasted high is a bet against a heat spike that hasn't happened yet —
-// exactly the outlier-upside risk that caused Willow's past No losses.
-// Brackets whose entire range sits below the forecast are a much safer
-// "the actual max won't dip down there" bet instead of "it won't spike up there."
-async function botCandidatesStrategy8(codes) {
-  const out = [];
-  for (const code of codes) {
-    const meta = STATIONEDGE_STATIONS[code];
-    let station; try { station = await seStation(code); } catch (e) { continue; }
-    const hf = station?.highForecast;
-    if (!hf || !Number.isFinite(hf.predictedHighC)) continue;
-    const poly = await fetchPolymarketEvent(meta.city);
-    if (!poly || !poly.outcomes.length) continue;
-    for (const o of poly.outcomes) {
-      if (!Number.isFinite(o.prob)) continue;
-      const noCents = 100 - o.prob;
-      if (noCents < 90) continue;
-      const range = seParseBracketRange(o.bracket);
-      if (!range) continue;
-      const predHighInUnit = range.unit === 'F' ? (hf.predictedHighC * 9 / 5 + 32) : hf.predictedHighC;
-      if (range.max >= predHighInUnit) continue; // exclude anything at/above the forecast
-      out.push({ city: meta.city, code, strategy: '8', side: 'NO', bracket: o.bracket, priceCents: noCents, volume: o.volume, outcome: o });
-    }
-  }
-  return out;
-}
-
-// Strategy 9 — Double Yes x SE. YES-only, sourced directly from StationEdge's
-// own stated forecast pair (primaryOutcomesC = [predictedLowC, predictedHighC],
-// the exact two values shown as "Primary Yes Barbell" on Live Monitor) rather
-// than any market-price cutoff. Deliberately requires the cities to be
-// hand-picked (settings.cities) — this only makes sense on cities Willow has
-// already vetted as StationEdge's strongest performers, never a blanket scan.
-// Stake is split proportionally by price across the pair (same math as the
-// Trade Structurer / Strategy 3 barbell) so profit comes out equal regardless
-// of which of the two legs actually hits.
-async function botCandidatesStrategy9(codes, settings) {
-  const out = [];
-  for (const code of codes) {
-    const meta = STATIONEDGE_STATIONS[code];
-    let station; try { station = await seStation(code); } catch (e) { continue; }
-    const hf = station?.highForecast;
-    if (!hf || !Array.isArray(hf.primaryOutcomesC) || hf.primaryOutcomesC.length < 2) continue;
-    const poly = await fetchPolymarketEvent(meta.city);
-    if (!poly || !poly.outcomes.length) continue;
-    const seen = new Set();
-    const legs = [];
-    for (const cVal of hf.primaryOutcomesC) {
-      for (const o of poly.outcomes) {
-        if (!Number.isFinite(o.prob) || seen.has(o.bracket)) continue;
-        const range = seParseBracketRange(o.bracket);
-        if (!range) continue;
-        const val = range.unit === 'F' ? (cVal * 9 / 5 + 32) : cVal;
-        if (val >= range.min - 0.5 && val <= range.max + 0.5) {
-          seen.add(o.bracket);
-          legs.push({ bracket: o.bracket, priceCents: o.prob, volume: o.volume, outcome: o });
-        }
-      }
-    }
-    if (!legs.length) continue;
-    // Once the pair's combined price hits 80c+, one leg is already the clear
-    // favorite (or effectively decided) — hedging the other, near-dead leg
-    // just bleeds stake for no real protection (this is exactly the pattern
-    // in Willow's Sep 1 log: 21-22°C bought at 0-12c while 20°C sat at 100c).
-    // Below 80c combined, keep the barbell: stake_i proportional to price_i
-    // so shares_i come out equal across legs — same payout whichever leg hits.
-    const sumCents = legs.reduce((s, l) => s + l.priceCents, 0);
-    if (legs.length >= 2 && sumCents >= 80) {
-      const leader = legs.reduce((a, b) => (b.priceCents > a.priceCents ? b : a));
-      out.push({ city: meta.city, code, strategy: '9', side: 'YES', bracket: leader.bracket, priceCents: leader.priceCents, volume: leader.volume, outcome: leader.outcome });
-      continue;
-    }
-    const totalBudget = (settings.minTradeAmount || 5) * legs.length;
-    for (const leg of legs) {
-      const stake = sumCents > 0 ? Math.round((totalBudget * leg.priceCents / sumCents) * 100) / 100 : totalBudget / legs.length;
-      out.push({ city: meta.city, code, strategy: '9', side: 'YES', bracket: leg.bracket, priceCents: leg.priceCents, volume: leg.volume, outcome: leg.outcome, arbStakeOverride: stake });
-    }
-  }
-  return out;
+// Weather + stability for a city, sharing the scanner's 30-min cache.
+async function botCityWeather(city) {
+  const info = CITY_INFO[city];
+  if (!info) return null;
+  const st = info.station;
+  if (CACHE[st] && (Date.now() - CACHE[st].ts) < CACHE_TTL) return CACHE[st].data;
+  try {
+    const data = await fetchStation(st);
+    CACHE[st] = { data, ts: Date.now() };
+    return data;
+  } catch (e) { return null; }
 }
 
 async function botScanCandidates(settings) {
-  const allCodes = Object.keys(STATIONEDGE_STATIONS);
   const cityFilter = (settings.cities && settings.cities.length) ? new Set(settings.cities) : null;
-  const codes = cityFilter ? allCodes.filter(c => cityFilter.has(STATIONEDGE_STATIONS[c].city)) : allCodes;
-
-  // Strategies 1/2/3/6 are pure price-cutoff/arbitrage logic — no forecast
-  // data needed — so they scan every PolyScan city (~49), not just the 23
-  // with StationEdge models. Strategies 4/5/7/8/9 call seStation() for a
-  // forecast, which only exists for the StationEdge-approved 23, so those
-  // stay scoped to `codes` above regardless of a wider city selection.
   const allCityNames = Object.keys(CITY_SLUGS);
   const cityNames = cityFilter ? allCityNames.filter(c => cityFilter.has(c)) : allCityNames;
-
-  // Strategy 9 is deliberately manual-pick-only — never falls back to a
-  // blanket scan of all 23 cities even if the city list is left empty.
-  if (settings.strategy === '9' && !codes.length) return [];
+  const needWeather = !!(settings.skipUnstable || settings.avoidPredicted);
 
   let candidates = [];
-  if (['1', '2', '3'].includes(settings.strategy)) candidates = await botCandidatesStrategy1to3(settings.strategy, cityNames);
-  else if (settings.strategy === '4') candidates = await botCandidatesStrategy4(codes);
-  else if (settings.strategy === '5') candidates = await botCandidatesStrategy5(codes, settings);
-  else if (settings.strategy === '6') candidates = await botCandidatesStrategy6(cityNames, settings);
-  else if (settings.strategy === '7') candidates = await botCandidatesStrategy7(codes, settings);
-  else if (settings.strategy === '8') candidates = await botCandidatesStrategy8(codes);
-  else if (settings.strategy === '9') candidates = await botCandidatesStrategy9(codes, settings);
-
-  // Price-window filters apply to the price-cutoff strategies only — 5 is
-  // already gated by edge%/qualify tier, 6 by the arb-sum threshold, 9 by
-  // StationEdge's own forecast pair + 80c-combined rule — forcing a No/Yes
-  // price window onto those would just fight their own logic.
-  if (!['5', '6', '9'].includes(settings.strategy)) {
-    candidates = candidates.filter(c => c.side === 'NO'
-      ? (settings.noBuyMinCents == null || c.priceCents >= settings.noBuyMinCents) && (settings.noBuyMaxCents == null || c.priceCents <= settings.noBuyMaxCents)
-      : (settings.yesBuyMinCents == null || c.priceCents >= settings.yesBuyMinCents) && (settings.yesBuyMaxCents == null || c.priceCents <= settings.yesBuyMaxCents));
+  for (const city of cityNames) {
+    const poly = await fetchPolymarketEvent(city);
+    if (!poly || !poly.outcomes || !poly.outcomes.length) continue;
+    const wx = needWeather ? await botCityWeather(city) : null;
+    if (settings.skipUnstable && wx && wx.stability && wx.stability.score === 'red') continue;
+    candidates.push(...botCityCandidates(city, poly.outcomes, settings, wx));
   }
 
   // Liquidity: real CLOB spread when we can get it, volume as the fallback
-  // when the book isn't reachable (thin/new markets, or the token-id
-  // assumption in parseClobTokenIds not matching — see note above it).
+  // when the book isn't reachable (thin/new markets).
   const out = [];
   for (const c of candidates) {
     let ok = true;
@@ -3442,6 +3382,27 @@ async function botScanCandidates(settings) {
   return out;
 }
 
+// One-time upgrade of an account made under the old strategy system, set up
+// so it keeps trading exactly as before (strategy 3 = No on tail brackets
+// inside the No price range; its Yes legs could never meet a 90c+ Yes range).
+function botMigrateSettings(s) {
+  if (!s || s.engine === 'inputs') return false;
+  const sides = ['NO'];
+  if (['2', '7', '9'].includes(s.strategy) || (s.strategy === '3' && Number(s.yesBuyMinCents) <= 50)) sides.push('YES');
+  s.engine = 'inputs';
+  s.legacyStrategy = s.strategy || null;
+  s.marketType = s.marketType || 'high';
+  s.tradeSides = sides;
+  s.bracketPosition = 'any';
+  s.avoidPredicted = false;
+  s.skipUnstable = false;
+  s.onePerCityPerDay = false;
+  s.maxTradesPerDay = 0;
+  s.requireDoubleBracket = ['3'].includes(s.strategy);
+  for (const k of ['strategy', 'minEdgePct', 'qualifyTiers', 'requireStableDrift', 'minHistoricalN', 'alignedYesMinCents']) delete s[k];
+  return true;
+}
+
 function findOpenDuplicate(acc, cand) {
   return acc.trades.find(t => t.status === 'open' && t.city === cand.city && t.bracketLabel === cand.bracket && t.side === cand.side);
 }
@@ -3455,41 +3416,40 @@ function sastDateKey(iso) {
   return d.toISOString().slice(0, 10); // YYYY-MM-DD in SAST
 }
 
+// New entries today (SAST), not counting automatic scalp re-buys.
+function botTodaysEntries(acc, todayKey) {
+  return acc.trades.filter(t => !t.scalpChainId && t.openedAt && sastDateKey(t.openedAt) === todayKey);
+}
+
 async function processAccountEntries(accountId, acc) {
   const settings = acc.settings;
   if (!settings.autoTradeEnabled) return;
-  // Strategy 9 only enters once the day's forecast/pricing has settled down,
-  // and only once per city+bracket per SAST day — this is the direct fix for
-  // the Helsinki repeat-buy: previously a resolved (no-longer-open) trade
-  // left nothing blocking the very next tick from re-entering the same
-  // already-decided bracket every 5 minutes for the rest of the day.
-  if (settings.strategy === '9') {
-    if (sastNow().getUTCHours() < 9) return;
-  }
   let slotsLeft = settings.maxOpenOrders - acc.trades.filter(t => t.status === 'open').length;
   let cashLeft  = botAccountBalance(acc).balance;
+  const todayKey = sastDateKey();
+  const maxPerDay = Number(settings.maxTradesPerDay) || 0;
+  let todayCount = botTodaysEntries(acc, todayKey).length;
   if (slotsLeft <= 0 || cashLeft < 1) return;
+  if (maxPerDay > 0 && todayCount >= maxPerDay) return;
 
   const candidates = await botScanCandidates(settings);
-  const todayKey = sastDateKey();
   for (const cand of candidates) {
     if (slotsLeft <= 0 || cashLeft < 1) break;
+    if (maxPerDay > 0 && todayCount >= maxPerDay) break;
     if (findOpenDuplicate(acc, cand)) continue;
-    if (settings.strategy === '9') {
-      const alreadyToday = acc.trades.some(t => t.strategy === '9' && t.city === cand.city && t.bracketLabel === cand.bracket && t.side === cand.side && sastDateKey(t.openedAt) === todayKey);
-      if (alreadyToday) continue;
-    }
-    const stake = Math.min(cand.arbStakeOverride || settings.minTradeAmount, cashLeft);
+    if (settings.onePerCityPerDay && botTodaysEntries(acc, todayKey).some(t => t.city === cand.city)) continue;
+    const stake = Math.min(settings.minTradeAmount, cashLeft);
     if (stake < 1) continue; // Polymarket's own $1 order floor — kept here so paper mirrors live constraints
     acc.trades.unshift({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      accountId, city: cand.city, code: cand.code, strategy: cand.strategy, side: cand.side,
+      accountId, city: cand.city, code: cand.code, strategy: null, side: cand.side,
+      market: settings.marketType || 'high', position: cand.position || null,
       bracketLabel: cand.bracket, stake: parseFloat(stake.toFixed(2)), entryPriceCents: cand.priceCents,
       status: 'open', cashoutPriceCents: null, scalpChainId: null,
-      qualifies: cand.qualifies || null, edgePct: cand.edgePct ?? null,
+      qualifies: null, edgePct: null,
       openedAt: new Date().toISOString(), settledAt: null, profit: 0,
     });
-    slotsLeft--; cashLeft -= stake;
+    slotsLeft--; cashLeft -= stake; todayCount++;
   }
 }
 
@@ -3541,6 +3501,7 @@ async function processAccountExits(accountId, acc) {
           newTrades.push({
             id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             accountId, city: trade.city, code: trade.code, strategy: trade.strategy, side: trade.side,
+            market: trade.market, position: trade.position,
             bracketLabel: trade.bracketLabel, stake: trade.stake, entryPriceCents: currentSideCents,
             status: 'open', cashoutPriceCents: null, scalpChainId: trade.scalpChainId || trade.id,
             openedAt: new Date().toISOString(), settledAt: null, profit: 0,
@@ -3585,8 +3546,8 @@ async function runBotTick() {
 // ── BOT ROUTES ────────────────────────────────────────────────────────────
 app.get('/api/bot/cities', (req, res) => {
   const stationEdgeCities = new Set(Object.values(STATIONEDGE_STATIONS).map(m => m.city));
-  const cities = Object.keys(CITY_SLUGS).sort().map(city => ({ city, stationEdge: stationEdgeCities.has(city) }));
-  res.json({ cities });
+  const cities = Object.keys(CITY_SLUGS).sort().map(city => ({ city, stationEdge: stationEdgeCities.has(city), group: (CITY_INFO[city] || {}).group || 'other' }));
+  res.json({ cities, groups: CITY_GROUP_LABELS });
 });
 
 app.get('/api/bot/accounts', async (req, res) => {
@@ -3691,7 +3652,7 @@ app.get('/api/bot/accounts/:id/trades.csv', async (req, res) => {
     const bot = await loadBot();
     const acc = bot.accounts[req.params.id];
     if (!acc) return res.status(404).json({ error: 'account not found' });
-    const cols = ['id','city','strategy','side','bracketLabel','stake','entryPriceCents','cashoutPriceCents','status','exitReason','qualifies','edgePct','profit','openedAt','settledAt'];
+    const cols = ['id','city','market','position','strategy','side','bracketLabel','stake','entryPriceCents','cashoutPriceCents','status','exitReason','qualifies','edgePct','profit','openedAt','settledAt'];
     const esc = v => { const s = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
     const lines = [cols.join(',')];
     for (const t of acc.trades) lines.push(cols.map(c => esc(t[c])).join(','));

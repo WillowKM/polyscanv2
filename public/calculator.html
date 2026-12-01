@@ -233,39 +233,43 @@ tr:hover td { background:rgba(255,255,255,0.02); }
   <div id="botChartWrap" style="margin-top:14px;"></div>
 
   <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
-    <h2 style="margin-bottom:10px;">Strategy &amp; Filters</h2>
+    <h2 style="margin-bottom:10px;">What to trade <span class="note">— no strategies: the bot trades exactly what these inputs say</span></h2>
     <div class="grid-inputs">
-      <div class="field"><label>Strategy</label>
-        <select id="botStrategy" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:14px;width:280px;" onchange="applyStrategyDefaults()">
-          <option value="1">1 — Tail No 90c+</option>
-          <option value="2">2 — Paired Yes+No 90c+ near close</option>
-          <option value="3">3 — Barbell</option>
-          <option value="4">4 — No 90c+ outside the barbell</option>
-          <option value="5">5 — StationEdge Opportunities (model vs market)</option>
-          <option value="6">6 — StationEdge Advance Scan (arbitrage)</option>
-          <option value="7">7 — Aligned Yes (forecast confirms market)</option>
-          <option value="8">8 — No 90c+ below predicted high only</option>
-          <option value="9">9 — Double Yes x SE (manual cities only)</option>
+      <div class="field"><label>Market</label>
+        <select id="botMarketType" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:14px;width:200px;">
+          <option value="high">High temp (Highest temperature)</option>
         </select>
-        <div class="muted" id="strategyHint" style="font-size:11px;margin-top:4px;"></div>
+        <div class="muted" style="font-size:10.5px;margin-top:4px;">Low temp markets are coming next.</div>
+      </div>
+      <div class="field"><label>Side</label>
+        <div style="display:flex;gap:12px;padding:8px 0;font-size:12.5px;">
+          <label><input type="checkbox" id="botSideNo"> Buy No</label>
+          <label><input type="checkbox" id="botSideYes"> Buy Yes</label>
+        </div>
+      </div>
+      <div class="field"><label>Bracket position <span class="muted">(vs the 2 favourites)</span></label>
+        <select id="botBracketPosition" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:14px;width:200px;">
+          <option value="any">Any bracket</option>
+          <option value="outside">Outside the favourites (lower or higher)</option>
+          <option value="lower">Lower than the favourites</option>
+          <option value="higher">Higher than the favourites</option>
+        </select>
+        <div class="muted" style="font-size:10.5px;margin-top:4px;">e.g. favourites 12°C &amp; 13°C: lower = 11°C and below, higher = 14°C and above.</div>
       </div>
       <div class="field" style="width:320px;"><label>Cities <span class="muted">(empty = all)</span> <span class="muted" id="botCitiesCount" style="float:right;font-weight:400;"></span></label>
         <input type="text" id="botCitiesSearch" placeholder="Search cities…" oninput="filterBotCities()"
                style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:7px 10px;font-size:12.5px;margin-bottom:6px;box-sizing:border-box;">
-        <div style="display:flex;gap:6px;margin-bottom:6px;">
+        <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
           <button type="button" class="btn secondary small" style="padding:4px 8px;font-size:10.5px;" onclick="setBotCitiesChecked(true)">All</button>
           <button type="button" class="btn secondary small" style="padding:4px 8px;font-size:10.5px;" onclick="setBotCitiesChecked(false)">None</button>
-          <button type="button" class="btn secondary small" style="padding:4px 8px;font-size:10.5px;" onclick="setBotCitiesStationEdgeOnly()">StationEdge only</button>
+          <button type="button" class="btn secondary small" style="padding:4px 8px;font-size:10.5px;" onclick="toggleBotCityGroup('asia')">+ Asia</button>
+          <button type="button" class="btn secondary small" style="padding:4px 8px;font-size:10.5px;" onclick="toggleBotCityGroup('europe')">+ Europe &amp; ME</button>
+          <button type="button" class="btn secondary small" style="padding:4px 8px;font-size:10.5px;" onclick="toggleBotCityGroup('americas')">+ Americas</button>
+          <button type="button" class="btn secondary small" style="padding:4px 8px;font-size:10.5px;" onclick="toggleBotCityGroup('other')">+ Other</button>
         </div>
         <div id="botCitiesBox" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px;max-height:180px;overflow-y:auto;font-size:12.5px;"></div>
-        <div class="muted" style="font-size:10px;margin-top:4px;">●SE = StationEdge-approved (works with every strategy). Cities without it only work with Strategies 1, 2, 3, and 6 — the rest need a forecast model. Str. 9 always requires manual picks.</div>
+        <div class="muted" style="font-size:10px;margin-top:4px;">Group buttons tick that group's cities (click again to untick).</div>
       </div>
-    </div>
-    <div class="grid-inputs">
-      <div class="field"><label>Min trade amount ($)</label><input id="botMinTrade" type="number" step="0.5"></div>
-      <div class="field"><label>Max open orders</label><input id="botMaxOpen" type="number" step="1"></div>
-      <div class="field"><label>Max spread (¢)</label><input id="botMaxSpread" type="number" step="0.1"></div>
-      <div class="field"><label>Min volume fallback ($)</label><input id="botMinVolume" type="number" step="10"></div>
     </div>
     <div class="grid-inputs">
       <div class="field"><label>No buy min (¢)</label><input id="botNoMin" type="number" step="1"></div>
@@ -274,17 +278,17 @@ tr:hover td { background:rgba(255,255,255,0.02); }
       <div class="field"><label>Yes buy max (¢)</label><input id="botYesMax" type="number" step="1"></div>
     </div>
     <div class="grid-inputs">
-      <div class="field"><label>Min edge % <span class="muted">(Strategy 5)</span></label><input id="botMinEdge" type="number" step="1"></div>
-      <div class="field"><label>Qualify tiers <span class="muted">(Strategy 5)</span></label>
-        <div style="display:flex;gap:10px;padding:8px 0;font-size:12.5px;">
-          <label><input type="checkbox" id="botTierEdge"> EDGE</label>
-          <label><input type="checkbox" id="botTierFair"> FAIR VALUE</label>
-          <label><input type="checkbox" id="botTierOutlier"> OUTLIER</label>
-        </div>
-      </div>
-      <div class="field"><label>Min historical N <span class="muted">(Strategy 5)</span></label><input id="botMinHistN" type="number" step="1"></div>
-      <div class="field"><label>&nbsp;</label><label style="font-size:12.5px;padding:8px 0;"><input type="checkbox" id="botRequireDrift"> Require stable drift (Str. 5)</label></div>
-      <div class="field"><label>Aligned Yes min (¢) <span class="muted">(Strategy 7)</span></label><input id="botAlignedYesMin" type="number" step="1"></div>
+      <div class="field"><label>Trade amount ($)</label><input id="botMinTrade" type="number" step="0.5"></div>
+      <div class="field"><label>Max open trades</label><input id="botMaxOpen" type="number" step="1"></div>
+      <div class="field"><label>Max new trades per day <span class="muted">(0 = no limit)</span></label><input id="botMaxPerDay" type="number" step="1" min="0"></div>
+      <div class="field"><label>Max spread (¢)</label><input id="botMaxSpread" type="number" step="0.1"></div>
+      <div class="field"><label>Min volume fallback ($)</label><input id="botMinVolume" type="number" step="10"></div>
+    </div>
+    <div style="display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;margin:4px 0 6px;">
+      <label title="Only trade a city when at least 2 brackets are priced between 20% and 50% (two close favourites) — the rule your old strategy 3 used"><input type="checkbox" id="botDoubleBracket"> Double-bracket markets only (2 brackets at 20–50%)</label>
+      <label title="Max 1 new trade per city per SAST day"><input type="checkbox" id="botOnePerCity"> 1 trade per city per day</label>
+      <label title="Skip cities whose 5-signal stability check is RED"><input type="checkbox" id="botSkipUnstable"> Skip unstable weather</label>
+      <label title="Never buy No on the bracket that holds the scanner's forecast high"><input type="checkbox" id="botAvoidPredicted"> Don't buy No on the predicted bracket</label>
     </div>
   </div>
 
@@ -1223,7 +1227,7 @@ async function initBotPanel() {
   if (!document.getElementById('botCitiesBox').children.length) {
     const { cities } = await fetch('/api/bot/cities').then(r => r.json());
     document.getElementById('botCitiesBox').innerHTML = cities.map(c => `
-      <label class="bot-city-row" data-city="${c.city.toLowerCase()}"
+      <label class="bot-city-row" data-city="${c.city.toLowerCase()}" data-group="${c.group || 'other'}"
              style="display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:5px;cursor:pointer;">
         <input type="checkbox" class="botCityChk" value="${c.city}" onchange="updateBotCitiesCount()" style="flex:none;">
         <span style="flex:1;">${c.city}</span>
@@ -1253,10 +1257,11 @@ function setBotCitiesChecked(checked) {
   updateBotCitiesCount();
 }
 
-function setBotCitiesStationEdgeOnly() {
-  document.querySelectorAll('.bot-city-row').forEach(row => {
-    row.querySelector('.botCityChk').checked = !!row.querySelector('.muted');
-  });
+// Ticks every city in a group; if they're all ticked already, unticks them.
+function toggleBotCityGroup(group) {
+  const boxes = Array.from(document.querySelectorAll(`.bot-city-row[data-group="${group}"] .botCityChk`));
+  const allOn = boxes.length && boxes.every(b => b.checked);
+  boxes.forEach(b => b.checked = !allOn);
   updateBotCitiesCount();
 }
 
@@ -1384,77 +1389,34 @@ function renderBotStats(acc) {
   `;
 }
 
-const STRATEGY_HINTS = {
-  '1': 'Tail No 90c+ — buys No wherever the market already prices it 91-97c.',
-  '2': 'Paired Yes+No 90c+ — once a city has a tail-No bracket, also takes Yes on any bracket ≥90c.',
-  '3': 'Barbell — Yes on the top-2 mid-probability brackets (20-50%), No on the cheap tails.',
-  '4': 'No 90c+ outside the barbell — broader tail-No net, no barbell required to exist.',
-  '5': 'StationEdge Opportunities — trades wherever the model disagrees (or strongly agrees) with the market.',
-  '6': 'Advance Scan arbitrage — Yes on every bracket when the full sum prices under 99c, guaranteed payout.',
-  '7': 'Aligned Yes — Yes only on the model\'s own forecast bracket once the market price confirms it.',
-  '8': 'No 90c+ below predicted high — skips any bracket at/above the forecast, avoiding the outlier-spike losses.',
-  '9': 'Double Yes x SE — Yes on both of StationEdge\'s forecast-pair brackets. Pick your cities below; it will not scan all 23 automatically.',
-};
-
-const STRATEGY_DEFAULTS = {
-  '1': { noBuyMinCents: 91, noBuyMaxCents: 97, exitMode: 'hold', maxSpreadCents: 3, minTradeAmount: 10 },
-  '2': { noBuyMinCents: 91, noBuyMaxCents: 97, yesBuyMinCents: 90, yesBuyMaxCents: 99, exitMode: 'hold', minTradeAmount: 10 },
-  '3': { yesBuyMinCents: 20, yesBuyMaxCents: 50, noBuyMinCents: 1, noBuyMaxCents: 20, exitMode: 'hold', minTradeAmount: 5 },
-  '4': { noBuyMinCents: 90, noBuyMaxCents: 99, exitMode: 'hold', minTradeAmount: 10 },
-  '5': { minEdgePct: 10, qualifyTiersOverride: ['EDGE','FAIR VALUE'], exitMode: 'hold', minTradeAmount: 5 },
-  '6': { exitMode: 'hold', minTradeAmount: 5, maxSpreadCents: 0 },
-  '7': { alignedYesMinCents: 60, exitMode: 'hold', minTradeAmount: 5 },
-  '8': { noBuyMinCents: 90, noBuyMaxCents: 99, exitMode: 'hold', minTradeAmount: 10, stopLossEnabled: true, stopLossUnit: 'cents', stopLossValue: 15 },
-  '9': { cities: [], exitMode: 'target', targetUnit: 'cents', targetValue: 8, minTradeAmount: 10 },
-};
-
-function applyStrategyDefaults() {
-  const s = document.getElementById('botStrategy').value;
-  document.getElementById('strategyHint').textContent = STRATEGY_HINTS[s] || '';
-  const d = STRATEGY_DEFAULTS[s];
-  if (!d) return;
-  if (d.noBuyMinCents !== undefined) document.getElementById('botNoMin').value = d.noBuyMinCents;
-  if (d.noBuyMaxCents !== undefined) document.getElementById('botNoMax').value = d.noBuyMaxCents;
-  if (d.yesBuyMinCents !== undefined) document.getElementById('botYesMin').value = d.yesBuyMinCents;
-  if (d.yesBuyMaxCents !== undefined) document.getElementById('botYesMax').value = d.yesBuyMaxCents;
-  if (d.minEdgePct !== undefined) document.getElementById('botMinEdge').value = d.minEdgePct;
-  if (d.qualifyTiersOverride) {
-    document.getElementById('botTierEdge').checked = d.qualifyTiersOverride.includes('EDGE');
-    document.getElementById('botTierFair').checked = d.qualifyTiersOverride.includes('FAIR VALUE');
-    document.getElementById('botTierOutlier').checked = d.qualifyTiersOverride.includes('OUTLIER');
-  }
-  if (d.alignedYesMinCents !== undefined) document.getElementById('botAlignedYesMin').value = d.alignedYesMinCents;
-  if (d.exitMode !== undefined) document.getElementById('botExitMode').value = d.exitMode;
-  if (d.targetUnit !== undefined) document.getElementById('botTargetUnit').value = d.targetUnit;
-  if (d.targetValue !== undefined) document.getElementById('botTargetValue').value = d.targetValue;
-  if (d.maxSpreadCents !== undefined) document.getElementById('botMaxSpread').value = d.maxSpreadCents;
-  if (d.minTradeAmount !== undefined) document.getElementById('botMinTrade').value = d.minTradeAmount;
-  if (d.stopLossEnabled !== undefined) document.getElementById('botStopLossEnabled').checked = d.stopLossEnabled;
-  if (d.stopLossUnit !== undefined) document.getElementById('botStopLossUnit').value = d.stopLossUnit;
-  if (d.stopLossValue !== undefined) document.getElementById('botStopLossValue').value = d.stopLossValue;
-  if (d.cities !== undefined) { document.querySelectorAll('.botCityChk').forEach(el => el.checked = false); updateBotCitiesCount(); }
+// Old trades show their strategy (S3); new ones show market + bracket position.
+function tradeTypePill(t) {
+  if (t.strategy) return `<span class="pill grey">S${String(t.strategy).replace(/[^0-9a-z]/gi, '')}</span>`;
+  const pos = { lower: '↓ lower', higher: '↑ higher', between: 'between', favourite: 'favourite' }[t.position] || '';
+  return `<span class="pill grey" title="${t.market === 'low' ? 'Low temp' : 'High temp'} market">${t.market === 'low' ? 'Low' : 'High'}${pos ? ' · ' + pos : ''}</span>`;
 }
 
 function renderBotSettingsForm(s) {
-  document.getElementById('botStrategy').value = s.strategy;
-  document.getElementById('strategyHint').textContent = STRATEGY_HINTS[s.strategy] || '';
-  document.querySelectorAll('.botCityChk').forEach(el => el.checked = s.cities.includes(el.value));
+  const sides = s.tradeSides || ['NO'];
+  document.getElementById('botMarketType').value = s.marketType || 'high';
+  document.getElementById('botSideNo').checked = sides.includes('NO');
+  document.getElementById('botSideYes').checked = sides.includes('YES');
+  document.getElementById('botBracketPosition').value = s.bracketPosition || 'any';
+  document.querySelectorAll('.botCityChk').forEach(el => el.checked = (s.cities || []).includes(el.value));
   updateBotCitiesCount();
   document.getElementById('botMinTrade').value = s.minTradeAmount;
   document.getElementById('botMaxOpen').value = s.maxOpenOrders;
+  document.getElementById('botMaxPerDay').value = s.maxTradesPerDay || 0;
   document.getElementById('botMaxSpread').value = s.maxSpreadCents;
   document.getElementById('botMinVolume').value = s.minVolumeFallback;
   document.getElementById('botNoMin').value = s.noBuyMinCents;
   document.getElementById('botNoMax').value = s.noBuyMaxCents;
   document.getElementById('botYesMin').value = s.yesBuyMinCents;
   document.getElementById('botYesMax').value = s.yesBuyMaxCents;
-  document.getElementById('botMinEdge').value = s.minEdgePct;
-  document.getElementById('botTierEdge').checked = s.qualifyTiers.includes('EDGE');
-  document.getElementById('botTierFair').checked = s.qualifyTiers.includes('FAIR VALUE');
-  document.getElementById('botTierOutlier').checked = s.qualifyTiers.includes('OUTLIER');
-  document.getElementById('botMinHistN').value = s.minHistoricalN;
-  document.getElementById('botRequireDrift').checked = s.requireStableDrift;
-  document.getElementById('botAlignedYesMin').value = s.alignedYesMinCents;
+  document.getElementById('botOnePerCity').checked = !!s.onePerCityPerDay;
+  document.getElementById('botDoubleBracket').checked = !!s.requireDoubleBracket;
+  document.getElementById('botSkipUnstable').checked = !!s.skipUnstable;
+  document.getElementById('botAvoidPredicted').checked = !!s.avoidPredicted;
   document.getElementById('botExitMode').value = s.exitMode;
   document.getElementById('botTargetUnit').value = s.targetUnit;
   document.getElementById('botTargetValue').value = s.targetValue;
@@ -1468,26 +1430,27 @@ function renderBotSettingsForm(s) {
 }
 
 function collectBotSettingsForm() {
-  const tiers = [];
-  if (document.getElementById('botTierEdge').checked) tiers.push('EDGE');
-  if (document.getElementById('botTierFair').checked) tiers.push('FAIR VALUE');
-  if (document.getElementById('botTierOutlier').checked) tiers.push('OUTLIER');
+  const tradeSides = [];
+  if (document.getElementById('botSideNo').checked) tradeSides.push('NO');
+  if (document.getElementById('botSideYes').checked) tradeSides.push('YES');
   return {
-    strategy: document.getElementById('botStrategy').value,
+    marketType: document.getElementById('botMarketType').value,
+    tradeSides,
+    bracketPosition: document.getElementById('botBracketPosition').value,
     cities: Array.from(document.querySelectorAll('.botCityChk:checked')).map(el => el.value),
     minTradeAmount: parseFloat(document.getElementById('botMinTrade').value) || 0,
     maxOpenOrders: parseInt(document.getElementById('botMaxOpen').value) || 0,
+    maxTradesPerDay: parseInt(document.getElementById('botMaxPerDay').value) || 0,
     maxSpreadCents: parseFloat(document.getElementById('botMaxSpread').value) || 0,
     minVolumeFallback: parseFloat(document.getElementById('botMinVolume').value) || 0,
     noBuyMinCents: parseFloat(document.getElementById('botNoMin').value),
     noBuyMaxCents: parseFloat(document.getElementById('botNoMax').value),
     yesBuyMinCents: parseFloat(document.getElementById('botYesMin').value),
     yesBuyMaxCents: parseFloat(document.getElementById('botYesMax').value),
-    minEdgePct: parseFloat(document.getElementById('botMinEdge').value) || 0,
-    qualifyTiers: tiers,
-    minHistoricalN: parseInt(document.getElementById('botMinHistN').value) || 0,
-    requireStableDrift: document.getElementById('botRequireDrift').checked,
-    alignedYesMinCents: parseFloat(document.getElementById('botAlignedYesMin').value) || 0,
+    onePerCityPerDay: document.getElementById('botOnePerCity').checked,
+    requireDoubleBracket: document.getElementById('botDoubleBracket').checked,
+    skipUnstable: document.getElementById('botSkipUnstable').checked,
+    avoidPredicted: document.getElementById('botAvoidPredicted').checked,
     exitMode: document.getElementById('botExitMode').value,
     targetUnit: document.getElementById('botTargetUnit').value,
     targetValue: parseFloat(document.getElementById('botTargetValue').value) || 0,
@@ -1504,6 +1467,7 @@ function collectBotSettingsForm() {
 async function saveBotSettings() {
   if (!BOT_CURRENT_ACCOUNT_ID) return alert('Create an account first.');
   const body = collectBotSettingsForm();
+  if (!body.tradeSides.length) return alert('Tick at least one side (Buy No or Buy Yes).');
   await fetch(`/api/bot/accounts/${BOT_CURRENT_ACCOUNT_ID}/settings`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
   refreshBotAccount();
 }
@@ -1515,8 +1479,8 @@ async function scanPreview() {
   if (!res.ok) { document.getElementById('botPreviewWrap').innerHTML = `<div class="empty-note">Scan failed: ${res.error}</div>`; return; }
   if (!res.count) { document.getElementById('botPreviewWrap').innerHTML = `<div class="empty-note">No candidates match these settings right now. Nothing would be traded this tick.</div>`; return; }
   document.getElementById('botPreviewWrap').innerHTML = `
-    <table><thead><tr><th>City</th><th>Side</th><th>Bracket</th><th>Price</th><th>Edge</th><th>Qualifies</th></tr></thead>
-    <tbody>${res.candidates.map(c => `<tr><td>${c.city}</td><td><span class="pill ${c.side==='YES'?'green':'red'}">${c.side}</span></td><td>${c.bracket}</td><td class="mono">${c.priceCents}¢</td><td class="mono">${c.edgePct ?? '—'}</td><td>${c.qualifies ?? '—'}</td></tr>`).join('')}</tbody></table>
+    <table><thead><tr><th>City</th><th>Side</th><th>Bracket</th><th>Price</th><th>Position</th></tr></thead>
+    <tbody>${res.candidates.map(c => `<tr><td>${c.city}</td><td><span class="pill ${c.side==='YES'?'green':'red'}">${c.side}</span></td><td>${c.bracket}</td><td class="mono">${c.priceCents}¢</td><td>${c.position || '—'}</td></tr>`).join('')}</tbody></table>
     <div class="empty-note">${res.count} candidate${res.count>1?'s':''} found — this is a preview only, no trades were placed.</div>`;
 }
 
@@ -1540,7 +1504,7 @@ function botTradeRow(t) {
   return `
     <tr>
       <td>${t.city}</td>
-      <td><span class="pill grey">S${t.strategy}</span></td>
+      <td>${tradeTypePill(t)}</td>
       <td><span class="pill ${t.side==='YES'?'green':'red'}">${t.side}</span></td>
       <td>${t.bracketLabel}</td>
       <td class="mono">$${t.stake.toFixed(2)}</td>
@@ -1556,7 +1520,7 @@ function botTradeRow(t) {
 function renderBotTrades(trades) {
   const open = trades.filter(t => t.status === 'open');
   const closed = trades.filter(t => t.status !== 'open');
-  const head = `<thead><tr><th>City</th><th>Str.</th><th>Side</th><th>Bracket</th><th>Stake</th><th>Entry→Exit</th><th>Live / P&amp;L</th><th>Status</th><th>Opened</th><th></th></tr></thead>`;
+  const head = `<thead><tr><th>City</th><th>Type</th><th>Side</th><th>Bracket</th><th>Stake</th><th>Entry→Exit</th><th>Live / P&amp;L</th><th>Status</th><th>Opened</th><th></th></tr></thead>`;
 
   document.getElementById('botOpenTradesWrap').innerHTML = open.length
     ? `<table>${head}<tbody>${open.map(botTradeRow).join('')}</tbody></table>`
@@ -1857,7 +1821,7 @@ function liveTradeRow(t) {
         ? `${t.currentPriceCents.toFixed(1)}¢ <span class="${t.unrealizedProfit >= 0 ? 'hi' : 'lo'}" style="font-size:11px;">(${t.unrealizedProfit >= 0 ? '+' : ''}$${t.unrealizedProfit.toFixed(2)})</span>`
         : '<span class="muted">live price unavailable</span>')
     : `${t.profit >= 0 ? '+' : ''}$${t.profit.toFixed(2)}`;
-  return `<tr><td>${liveEsc(t.city)}</td><td><span class="pill grey">S${liveEsc(t.strategy || '?')}</span></td>
+  return `<tr><td>${liveEsc(t.city)}</td><td>${tradeTypePill(t)}</td>
     <td><span class="pill ${t.side === 'YES' ? 'green' : 'red'}">${liveEsc(t.side)}</span></td><td>${liveEsc(t.bracketLabel)}</td>
     <td class="mono">$${t.stake.toFixed(2)}</td>
     <td class="mono">${t.entryPriceCents}¢${t.paperEntryCents != null ? ` <span class="muted" style="font-size:10.5px;">(paper ${t.paperEntryCents}¢)</span>` : ''}</td>
@@ -1932,7 +1896,7 @@ async function liveRefreshTrades() {
     renderLiveStats(summary);
     renderLiveTarget();
     const open = trades.filter(t => t.status === 'open'), closed = trades.filter(t => t.status !== 'open');
-    const head = '<thead><tr><th>City</th><th>Str.</th><th>Side</th><th>Bracket</th><th>Stake</th><th>Entry</th><th>Live / P&amp;L</th><th>Status</th><th>Opened</th></tr></thead>';
+    const head = '<thead><tr><th>City</th><th>Type</th><th>Side</th><th>Bracket</th><th>Stake</th><th>Entry</th><th>Live / P&amp;L</th><th>Status</th><th>Opened</th></tr></thead>';
     document.getElementById('liveOpenWrap').innerHTML = open.length ? `<table>${head}<tbody>${open.map(liveTradeRow).join('')}</tbody></table>` : '<div class="empty-note">No open trades.</div>';
     document.getElementById('liveClosedCount').textContent = `(${closed.length})`;
     document.getElementById('liveClosedWrap').innerHTML = closed.length ? `<table>${head}<tbody>${closed.map(liveTradeRow).join('')}</tbody></table>` : '<div class="empty-note">Nothing closed yet.</div>';

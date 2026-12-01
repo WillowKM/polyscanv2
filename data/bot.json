@@ -6,7 +6,6 @@
       "startingBalance": 8000,
       "createdAt": "2026-11-23T21:42:27.659Z",
       "settings": {
-        "strategy": "3",
         "cities": [
           "Amsterdam",
           "Ankara",
@@ -60,14 +59,6 @@
         "noBuyMaxCents": 92,
         "yesBuyMinCents": 90,
         "yesBuyMaxCents": 99,
-        "minEdgePct": 10,
-        "qualifyTiers": [
-          "EDGE",
-          "FAIR VALUE"
-        ],
-        "requireStableDrift": false,
-        "minHistoricalN": 0,
-        "alignedYesMinCents": 60,
         "exitMode": "hold",
         "targetUnit": "cents",
         "targetValue": 5,
@@ -79,7 +70,19 @@
         "stopLossValue": 10,
         "autoTradeEnabled": true,
         "dailyTargetPct": 10,
-        "dailyExposureCap": 200
+        "dailyExposureCap": 200,
+        "engine": "inputs",
+        "legacyStrategy": "3",
+        "marketType": "high",
+        "tradeSides": [
+          "NO"
+        ],
+        "bracketPosition": "any",
+        "avoidPredicted": false,
+        "skipUnstable": false,
+        "onePerCityPerDay": false,
+        "maxTradesPerDay": 0,
+        "requireDoubleBracket": true
       },
       "trades": [
         {
@@ -1088,7 +1091,6 @@
       "startingBalance": 250,
       "createdAt": "2026-11-26T14:27:30.916Z",
       "settings": {
-        "strategy": "3",
         "cities": [
           "Amsterdam",
           "Ankara",
@@ -1142,14 +1144,6 @@
         "noBuyMaxCents": 90,
         "yesBuyMinCents": 90,
         "yesBuyMaxCents": 99,
-        "minEdgePct": 10,
-        "qualifyTiers": [
-          "EDGE",
-          "FAIR VALUE"
-        ],
-        "requireStableDrift": false,
-        "minHistoricalN": 0,
-        "alignedYesMinCents": 60,
         "exitMode": "hold",
         "targetUnit": "cents",
         "targetValue": 5,
@@ -1159,7 +1153,19 @@
         "stopLossEnabled": false,
         "stopLossUnit": "cents",
         "stopLossValue": 10,
-        "autoTradeEnabled": true
+        "autoTradeEnabled": true,
+        "engine": "inputs",
+        "legacyStrategy": "3",
+        "marketType": "high",
+        "tradeSides": [
+          "NO"
+        ],
+        "bracketPosition": "any",
+        "avoidPredicted": false,
+        "skipUnstable": false,
+        "onePerCityPerDay": false,
+        "maxTradesPerDay": 0,
+        "requireDoubleBracket": true
       },
       "trades": [
         {

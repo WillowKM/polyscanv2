@@ -2258,7 +2258,29 @@
         "stopLossValue": 10,
         "autoTradeEnabled": true
       },
-      "trades": []
+      "trades": [
+        {
+          "id": "1796134919250-qdih9",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Miami",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "86-87°F",
+          "stake": 50,
+          "entryPriceCents": 78,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-01T14:21:59.250Z",
+          "settledAt": null,
+          "profit": 0
+        }
+      ]
     }
   }
 }

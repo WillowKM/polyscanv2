@@ -70,7 +70,7 @@
         "stopLossValue": 10,
         "autoTradeEnabled": true,
         "dailyTargetPct": 10,
-        "dailyExposureCap": 200,
+        "dailyExposureCap": 2000,
         "engine": "inputs",
         "legacyStrategy": "3",
         "marketType": "high",

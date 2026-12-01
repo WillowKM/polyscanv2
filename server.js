@@ -4228,6 +4228,10 @@ function liveSanitize(cur, inp) {
   num('maxEntryPriceCents', 1, 99, 'Max entry price');
   num('maxPriceMoveCents', 0, 50, 'Max price move');
   num('maxTradeAgeMinutes', 1, 240, 'Max trade age');
+  // Daily Target box on the real-account page (display only — the copier ignores these).
+  num('portfolioUSD', 0, 100000000, 'Portfolio');
+  num('dailyTargetPct', 0, 100, 'Daily target %');
+  num('dailyExposureCapUSD', 0, 100000000, 'Exposure cap');
   if (s.maxEntryPriceCents < s.minEntryPriceCents) throw new Error('Max entry price must be at least the min entry price');
   if (s.dailySpendLimitUSD < s.stakePerOrderUSD) throw new Error('Daily limit must be at least one stake');
   return s;

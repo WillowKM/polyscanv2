@@ -124,7 +124,7 @@ tr:hover td { background:rgba(255,255,255,0.02); }
 <div class="hdr">
   <div class="logo"><span class="g">POLY</span>SCAN <span class="sub">CALCULATOR · by Willow</span></div>
   <a href="/backtest.html" style="color:var(--muted);text-decoration:none;font-size:11px;padding:6px 10px;border:1px solid var(--border);border-radius:7px;white-space:nowrap;">🌡️ SorroS Bot ↗</a>
-    <a href="/backtest.html" style="color:var(--muted);text-decoration:none;font-size:11px;padding:6px 10px;border:1px solid var(--border);border-radius:7px;white-space:nowrap;">🌡️ Single Runs Bot ↗</a>
+    <button id="scannerToggleBtn" onclick="toggleScanner()" style="background:none;color:var(--muted);font-size:11px;padding:6px 10px;border:1px solid var(--border);border-radius:7px;white-space:nowrap;cursor:pointer;">📡 Opportunity Scanner</button>
     <span class="muted" style="font-size:11px;" id="modeSubLabel"></span>
     <div style="display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:7px;overflow:hidden;">
       <button id="modeBtnManual" class="btn small" style="border-radius:0;" onclick="setMode('manual')">Manual</button>
@@ -141,8 +141,8 @@ tr:hover td { background:rgba(255,255,255,0.02); }
   </div>
 </div>
 
-<!-- DAILY TARGET -->
-<div class="panel">
+<!-- DAILY TARGET (manual mode only — in bot mode each account has its own) -->
+<div class="panel manual-only">
   <h2>Daily Target <span class="note">— resets each SAST calendar day, from your first logged trade</span></h2>
   <div class="grid-inputs">
     <div class="field"><label>Total portfolio ($)</label><input id="inPortfolio" type="number" step="0.01"></div>
@@ -184,8 +184,8 @@ tr:hover td { background:rgba(255,255,255,0.02); }
   </div>
 </div>
 
-<!-- OPPORTUNITY SCANNER -->
-<div class="panel">
+<!-- OPPORTUNITY SCANNER — hidden until the header button is clicked -->
+<div class="panel" id="scannerPanel" style="display:none;">
   <h2>Opportunity Scanner <span class="note">— live Polymarket prices + your existing 5-signal stability engine. No historical win-rate exists yet to compute a calibrated true-probability, so this ranks by stability signal + price extremity, not a guaranteed edge number — use judgment on top of it.</span> <span id="refreshNote"></span></h2>
   <div id="gapReminder" style="font-size:11.5px;margin-bottom:8px;"></div>
   <button class="btn secondary small" onclick="loadScanner()" style="margin-bottom:10px;">Refresh now</button>
@@ -217,6 +217,19 @@ tr:hover td { background:rgba(255,255,255,0.02); }
   </div>
 
   <div class="stat-row" id="botStatRow"></div>
+
+  <!-- DAILY TARGET for this paper account: portfolio comes from the account itself -->
+  <div style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:8px;">
+    <h2 style="margin-bottom:8px;">Daily Target <span class="note">— resets each SAST day. Portfolio = this account's equity at the start of today.</span></h2>
+    <div class="grid-inputs">
+      <div class="field"><label>Daily target (%)</label><input id="botTargetPct" type="number" step="0.1" min="0"></div>
+      <div class="field"><label>Exposure cap ($)</label><input id="botTargetExposure" type="number" step="1" min="0"></div>
+      <button class="btn small" onclick="saveBotTarget()">Save</button>
+      <span class="muted" id="botTargetMsg" style="font-size:11px;"></span>
+    </div>
+    <div class="stat-row" id="botTargetRow"></div>
+  </div>
+
   <div id="botChartWrap" style="margin-top:14px;"></div>
 
   <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
@@ -346,6 +359,20 @@ tr:hover td { background:rgba(255,255,255,0.02); }
       <span class="muted" id="liveViewNote" style="font-size:11px;"></span>
     </div>
     <div class="stat-row" id="liveStatRow"></div>
+
+    <!-- DAILY TARGET for the real account: portfolio typed in until the balance is connected -->
+    <div style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:8px;">
+      <h2 style="margin-bottom:8px;">Daily Target <span class="note">— resets each SAST day. Type your Polymarket balance until it's connected automatically.</span></h2>
+      <div class="grid-inputs">
+        <div class="field"><label>Portfolio ($)</label><input id="liveTargetPortfolio" type="number" step="0.01" min="0"></div>
+        <div class="field"><label>Daily target (%)</label><input id="liveTargetPct" type="number" step="0.1" min="0"></div>
+        <div class="field"><label>Exposure cap ($)</label><input id="liveTargetExposure" type="number" step="1" min="0"></div>
+        <button class="btn small" onclick="liveSaveTarget()">Save</button>
+        <span class="muted" id="liveTargetMsg" style="font-size:11px;"></span>
+      </div>
+      <div class="stat-row" id="liveTargetRow"></div>
+    </div>
+
     <div id="liveChartWrap" style="margin-top:14px;"></div>
   </div>
 
@@ -398,8 +425,10 @@ tr:hover td { background:rgba(255,255,255,0.02); }
       <div id="liveClosedWrap"></div>
     </details>
   </div>
-  <h2 style="margin:16px 0 8px;font-size:13px;">Recent copier activity</h2>
-  <div id="liveEvents"><div class="empty-note">Nothing yet.</div></div>
+  <details style="margin-top:16px;">
+    <summary style="cursor:pointer;font-size:13px;font-weight:600;">Recent copier activity <span class="muted" style="font-weight:400;font-size:11px;">(click to show)</span></summary>
+    <div id="liveEvents" style="margin-top:8px;"><div class="empty-note">Nothing yet.</div></div>
+  </details>
 </div>
 
 <!-- NEW BOT ACCOUNT MODAL -->
@@ -1263,12 +1292,85 @@ async function refreshBotAccount(full = true) {
   const acc = await fetch(`/api/bot/accounts/${BOT_CURRENT_ACCOUNT_ID}`).then(r => r.json());
   if (acc.error) return;
   renderBotStats(acc);
+  if (full) {
+    document.getElementById('botTargetPct').value      = acc.settings.dailyTargetPct ?? '';
+    document.getElementById('botTargetExposure').value = acc.settings.dailyExposureCap ?? '';
+  }
+  renderTargetRow('botTargetRow', {
+    equityNow: acc.equity,
+    trades: acc.trades,
+    openExposure: acc.openExposure,
+    targetPct: acc.settings.dailyTargetPct,
+    exposureCap: acc.settings.dailyExposureCap,
+  });
   // Only repaint the settings form (including city checkboxes) on an actual
   // account load/switch — NOT on the periodic live-price poll below. Doing
   // it on every poll was snapping any unsaved tick back to the last-saved
   // value, which looked like checkboxes "disappearing" mid-click.
   if (full) renderBotSettingsForm(acc.settings);
   renderBotTrades(acc.trades);
+}
+
+// ── DAILY TARGET (per account) ───────────────────────────────────────────
+// SAST calendar day of a timestamp, e.g. "2026-12-01".
+function sastDayKey(iso) {
+  return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
+}
+// Pure maths, no page access. Either pass equityNow (paper: start-of-day is
+// worked out by removing today's settled profit) or startPortfolio (real:
+// the amount you type in).
+function dailyTargetNumbers({ equityNow, startPortfolio, trades, openExposure, targetPct, exposureCap, now }) {
+  const today = sastDayKey(now || new Date().toISOString());
+  const todayProfit = (trades || [])
+    .filter(t => t.status !== 'open' && t.settledAt && sastDayKey(t.settledAt) === today)
+    .reduce((s, t) => s + (Number(t.profit) || 0), 0);
+  const startOfDay = Number.isFinite(startPortfolio) ? startPortfolio : (equityNow - todayProfit);
+  const pct = Number(targetPct) || 0;
+  const targetDollars = startOfDay * pct / 100;
+  const cap = Number(exposureCap) || 0;
+  return {
+    startOfDay, todayProfit, targetDollars,
+    remaining: Math.max(0, targetDollars - todayProfit),
+    progressPct: targetDollars > 0 ? Math.round(100 * todayProfit / targetDollars) : null,
+    met: targetDollars > 0 && todayProfit >= targetDollars,
+    exposureUsed: openExposure || 0,
+    exposureCap: cap,
+    exposureFree: cap > 0 ? Math.max(0, cap - (openExposure || 0)) : null,
+  };
+}
+function renderTargetRow(elId, input) {
+  const n = dailyTargetNumbers(input);
+  const money = v => `${v < 0 ? '-' : ''}$${Math.abs(v).toFixed(2)}`;
+  const set = !!(Number(input.targetPct) > 0);
+  document.getElementById(elId).innerHTML = `
+    <div class="stat"><div class="lbl">Portfolio (start of today)</div><div class="val">${money(n.startOfDay)}</div></div>
+    <div class="stat"><div class="lbl">Daily target</div><div class="val">${set ? money(n.targetDollars) : '<span class="muted" style="font-size:13px;">set a %</span>'}</div></div>
+    <div class="stat ${n.todayProfit > 0 ? 'hi' : n.todayProfit < 0 ? 'lo' : ''}"><div class="lbl">Made today</div><div class="val">${n.todayProfit >= 0 ? '+' : ''}${money(n.todayProfit)}</div></div>
+    <div class="stat ${n.met ? 'hi' : ''}"><div class="lbl">Still needed</div><div class="val">${!set ? '—' : n.met ? 'Met ✅' : money(n.remaining) + (n.progressPct !== null ? ` <span class="muted" style="font-size:12px;">(${Math.max(0, n.progressPct)}% done)</span>` : '')}</div></div>
+    <div class="stat"><div class="lbl">Exposure used / cap</div><div class="val" style="font-size:16px;">${money(n.exposureUsed)} / ${n.exposureCap > 0 ? money(n.exposureCap) : '—'}</div></div>`;
+}
+async function saveBotTarget() {
+  if (!BOT_CURRENT_ACCOUNT_ID) return;
+  const msg = document.getElementById('botTargetMsg');
+  const pct = parseFloat(document.getElementById('botTargetPct').value);
+  const cap = parseFloat(document.getElementById('botTargetExposure').value);
+  if (!(pct >= 0) || !(cap >= 0)) { msg.textContent = 'Enter numbers of 0 or more.'; return; }
+  msg.textContent = 'Saving…';
+  const r = await fetch(`/api/bot/accounts/${BOT_CURRENT_ACCOUNT_ID}/settings`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dailyTargetPct: pct, dailyExposureCap: cap }),
+  }).then(r => r.json()).catch(e => ({ error: e.message }));
+  msg.textContent = r.error ? 'Not saved: ' + r.error : 'Saved.';
+  if (!r.error) refreshBotAccount(false);
+}
+
+// ── OPPORTUNITY SCANNER toggle (header button) ───────────────────────────
+function toggleScanner() {
+  const p = document.getElementById('scannerPanel');
+  const show = p.style.display === 'none';
+  p.style.display = show ? '' : 'none';
+  document.getElementById('scannerToggleBtn').style.color = show ? 'var(--text)' : 'var(--muted)';
+  if (show) { loadScanner(); p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 
 function renderBotStats(acc) {
@@ -1656,6 +1758,10 @@ function liveRender(s) {
   document.getElementById('liveMaxPx').value = s.maxEntryPriceCents;
   document.getElementById('liveMaxMove').value = s.maxPriceMoveCents;
   document.getElementById('liveMaxAge').value = s.maxTradeAgeMinutes;
+  document.getElementById('liveTargetPortfolio').value = s.portfolioUSD ?? '';
+  document.getElementById('liveTargetPct').value       = s.dailyTargetPct ?? '';
+  document.getElementById('liveTargetExposure').value  = s.dailyExposureCapUSD ?? '';
+  LIVE_SETTINGS = s;
   const picked = new Set(s.cities || []);
   document.querySelectorAll('.liveCityChk').forEach(el => el.checked = picked.has(el.value));
   liveUpdateCitiesCount();
@@ -1707,7 +1813,14 @@ function liveUpdateCitiesCount() {
 
 function liveAgo(iso) {
   const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
-  return s < 90 ? `${s}s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'} ago`;
+  if (s < 90) return `${s}s ago`;
+  if (s < 5400) return `${Math.round(s / 60)} min ago`;          // under 1.5 hours
+  if (s < 36 * 3600) return plural(Math.round(s / 3600), 'hour'); // under 1.5 days
+  if (s < 14 * 86400) return plural(Math.round(s / 86400), 'day');
+  if (s < 60 * 86400) return plural(Math.round(s / (7 * 86400)), 'week');
+  if (s < 365 * 86400) return plural(Math.round(s / (30 * 86400)), 'month');
+  return plural(Math.round(s / (365 * 86400)), 'year');
 }
 async function liveRefreshStatus() {
   if (!liveKey()) return;
@@ -1817,6 +1930,7 @@ async function liveRefreshTrades() {
     const { trades, summary } = await liveFetch('/api/live/trades?mode=' + v);
     LIVE_LAST_TRADES = trades;
     renderLiveStats(summary);
+    renderLiveTarget();
     const open = trades.filter(t => t.status === 'open'), closed = trades.filter(t => t.status !== 'open');
     const head = '<thead><tr><th>City</th><th>Str.</th><th>Side</th><th>Bracket</th><th>Stake</th><th>Entry</th><th>Live / P&amp;L</th><th>Status</th><th>Opened</th></tr></thead>';
     document.getElementById('liveOpenWrap').innerHTML = open.length ? `<table>${head}<tbody>${open.map(liveTradeRow).join('')}</tbody></table>` : '<div class="empty-note">No open trades.</div>';
@@ -1836,6 +1950,33 @@ function liveDownloadCsv() {
   a.download = `real-account-${liveView()}-trades.csv`;
   a.click();
 }
+let LIVE_SETTINGS = {};
+function renderLiveTarget() {
+  const open = LIVE_LAST_TRADES.filter(t => t.status === 'open');
+  renderTargetRow('liveTargetRow', {
+    startPortfolio: Number(LIVE_SETTINGS.portfolioUSD) || 0,
+    trades: LIVE_LAST_TRADES,
+    openExposure: open.reduce((s, t) => s + (Number(t.stake) || 0), 0),
+    targetPct: LIVE_SETTINGS.dailyTargetPct,
+    exposureCap: LIVE_SETTINGS.dailyExposureCapUSD,
+  });
+}
+async function liveSaveTarget() {
+  const msg = document.getElementById('liveTargetMsg');
+  const body = {
+    portfolioUSD:        parseFloat(document.getElementById('liveTargetPortfolio').value) || 0,
+    dailyTargetPct:      parseFloat(document.getElementById('liveTargetPct').value) || 0,
+    dailyExposureCapUSD: parseFloat(document.getElementById('liveTargetExposure').value) || 0,
+  };
+  msg.textContent = 'Saving…';
+  try {
+    const r = await liveFetch('/api/live/settings', { method: 'PUT', body: JSON.stringify(body) });
+    liveRender(r.settings);
+    renderLiveTarget();
+    msg.textContent = 'Saved.';
+  } catch (e) { msg.textContent = 'Not saved: ' + e.message; }
+}
+
 async function liveClearHistory() {
   if (!confirm('Delete all DRY-RUN history shown here? Real (live) trades are not touched.')) return;
   try { await liveFetch('/api/live/trades?mode=dry-run', { method: 'DELETE' }); } catch (e) {}

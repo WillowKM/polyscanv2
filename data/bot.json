@@ -1169,25 +1169,6 @@
       },
       "trades": [
         {
-          "id": "1796108805025-0yz3d",
-          "accountId": "acc_1795703250916_bswoe",
-          "city": "Manila",
-          "code": null,
-          "strategy": "3",
-          "side": "NO",
-          "bracketLabel": "30°C",
-          "stake": 80,
-          "entryPriceCents": 88,
-          "status": "open",
-          "cashoutPriceCents": null,
-          "scalpChainId": null,
-          "qualifies": null,
-          "edgePct": null,
-          "openedAt": "2026-12-01T07:06:45.025Z",
-          "settledAt": null,
-          "profit": 0
-        },
-        {
           "id": "1796099805776-bhgoc",
           "accountId": "acc_1795703250916_bswoe",
           "city": "Madrid",
@@ -1224,6 +1205,26 @@
           "openedAt": "2026-12-01T00:01:48.496Z",
           "settledAt": null,
           "profit": 0
+        },
+        {
+          "id": "1796108805025-0yz3d",
+          "accountId": "acc_1795703250916_bswoe",
+          "city": "Manila",
+          "code": null,
+          "strategy": "3",
+          "side": "NO",
+          "bracketLabel": "30°C",
+          "stake": 80,
+          "entryPriceCents": 88,
+          "status": "WIN",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-01T07:06:45.025Z",
+          "settledAt": "2026-12-01T11:11:56.773Z",
+          "profit": 10.9091,
+          "autoResolved": true
         },
         {
           "id": "1796103406209-aogdx",
@@ -2143,7 +2144,29 @@
         "stopLossValue": 10,
         "autoTradeEnabled": true
       },
-      "trades": []
+      "trades": [
+        {
+          "id": "1796123217312-3okz8",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Miami",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "86-87°F",
+          "stake": 250,
+          "entryPriceCents": 86,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-01T11:06:57.312Z",
+          "settledAt": null,
+          "profit": 0
+        }
+      ]
     }
   }
 }

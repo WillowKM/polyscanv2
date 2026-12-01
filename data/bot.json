@@ -2072,7 +2072,29 @@
         "dailyTargetPct": 10,
         "dailyExposureCap": 1000
       },
-      "trades": []
+      "trades": [
+        {
+          "id": "1796160420805-gzzpc",
+          "accountId": "acc_1796121398379_py9dg",
+          "city": "San Francisco",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "64-65°F",
+          "stake": 500,
+          "entryPriceCents": 94,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-01T21:27:00.805Z",
+          "settledAt": null,
+          "profit": 0
+        }
+      ]
     },
     "acc_1796121842665_go14l": {
       "id": "acc_1796121842665_go14l",

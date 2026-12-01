@@ -1938,7 +1938,29 @@
         "stopLossValue": 10,
         "autoTradeEnabled": true
       },
-      "trades": []
+      "trades": [
+        {
+          "id": "1796143320549-x4pr3",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Dallas",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "72-73°F",
+          "stake": 125,
+          "entryPriceCents": 81,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-01T16:42:00.550Z",
+          "settledAt": null,
+          "profit": 0
+        }
+      ]
     },
     "acc_1796121398379_py9dg": {
       "id": "acc_1796121398379_py9dg",

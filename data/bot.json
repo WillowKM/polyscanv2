@@ -79,7 +79,7 @@
         "stopLossValue": 10,
         "autoTradeEnabled": true,
         "dailyTargetPct": 10,
-        "dailyExposureCap": 3000
+        "dailyExposureCap": 200
       },
       "trades": [
         {

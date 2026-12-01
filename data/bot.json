@@ -2012,7 +2012,7 @@
         "tradeSides": [
           "NO"
         ],
-        "noBuyMinCents": 85,
+        "noBuyMinCents": 82,
         "noBuyMaxCents": 92,
         "yesBuyMinCents": 90,
         "yesBuyMaxCents": 99,

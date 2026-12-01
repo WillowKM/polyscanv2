@@ -1984,6 +1984,27 @@
       },
       "trades": [
         {
+          "id": "1796148118504-16ri1",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Houston",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "76-77°F",
+          "stake": 125,
+          "entryPriceCents": 82,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-01T18:01:58.504Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796143320549-x4pr3",
           "accountId": "acc_1796121125908_n1jas",
           "city": "Dallas",

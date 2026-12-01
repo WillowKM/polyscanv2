@@ -1988,27 +1988,6 @@
       },
       "trades": [
         {
-          "id": "1796148118504-16ri1",
-          "accountId": "acc_1796121125908_n1jas",
-          "city": "Houston",
-          "code": null,
-          "strategy": null,
-          "side": "NO",
-          "market": "high",
-          "position": "higher",
-          "bracketLabel": "76-77°F",
-          "stake": 125,
-          "entryPriceCents": 82,
-          "status": "open",
-          "cashoutPriceCents": null,
-          "scalpChainId": null,
-          "qualifies": null,
-          "edgePct": null,
-          "openedAt": "2026-12-01T18:01:58.504Z",
-          "settledAt": null,
-          "profit": 0
-        },
-        {
           "id": "1796143320549-x4pr3",
           "accountId": "acc_1796121125908_n1jas",
           "city": "Dallas",
@@ -2028,6 +2007,28 @@
           "openedAt": "2026-12-01T16:42:00.550Z",
           "settledAt": null,
           "profit": 0
+        },
+        {
+          "id": "1796148118504-16ri1",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Houston",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "76-77°F",
+          "stake": 125,
+          "entryPriceCents": 82,
+          "status": "WIN",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-01T18:01:58.504Z",
+          "settledAt": "2026-12-01T21:52:11.810Z",
+          "profit": 27.439,
+          "autoResolved": true
         }
       ]
     },
@@ -2321,14 +2322,15 @@
           "bracketLabel": "76-77°F",
           "stake": 250,
           "entryPriceCents": 89,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-01T15:56:59.096Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-01T21:52:11.852Z",
+          "profit": 30.8989,
+          "autoResolved": true
         },
         {
           "id": "1796123217312-3okz8",

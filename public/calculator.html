@@ -238,8 +238,10 @@ tr:hover td { background:rgba(255,255,255,0.02); }
       <div class="field"><label>Market</label>
         <select id="botMarketType" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:14px;width:200px;">
           <option value="high">High temp (Highest temperature)</option>
+          <option value="low">Low temp (Lowest temperature)</option>
+          <option value="both">Both</option>
         </select>
-        <div class="muted" style="font-size:10.5px;margin-top:4px;">Low temp markets are coming next.</div>
+        <div class="muted" style="font-size:10.5px;margin-top:4px;">Cities without a Low temp market that day are skipped automatically.</div>
       </div>
       <div class="field"><label>Side</label>
         <div style="display:flex;gap:12px;padding:8px 0;font-size:12.5px;">
@@ -384,7 +386,8 @@ tr:hover td { background:rgba(255,255,255,0.02); }
     <div class="grid-inputs">
       <label style="display:flex;align-items:center;gap:8px;font-size:14px;"><input type="checkbox" id="liveEnabled" style="width:18px;height:18px;"> <b>Copying ON</b> <span class="muted">— off means the copier does nothing</span></label>
       <div class="field"><label>Copy new trades from paper account</label>
-        <select id="liveSource" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:14px;width:300px;"></select>
+        <select id="liveSource" onchange="liveCheckSourceMarket()" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:14px;width:300px;"></select>
+        <div id="liveSourceWarn" style="font-size:11px;margin-top:4px;max-width:300px;"></div>
       </div>
       <div class="field"><label>Sides to copy</label>
         <div style="display:flex;gap:12px;padding:8px 0;font-size:13px;">
@@ -1479,8 +1482,8 @@ async function scanPreview() {
   if (!res.ok) { document.getElementById('botPreviewWrap').innerHTML = `<div class="empty-note">Scan failed: ${res.error}</div>`; return; }
   if (!res.count) { document.getElementById('botPreviewWrap').innerHTML = `<div class="empty-note">No candidates match these settings right now. Nothing would be traded this tick.</div>`; return; }
   document.getElementById('botPreviewWrap').innerHTML = `
-    <table><thead><tr><th>City</th><th>Side</th><th>Bracket</th><th>Price</th><th>Position</th></tr></thead>
-    <tbody>${res.candidates.map(c => `<tr><td>${c.city}</td><td><span class="pill ${c.side==='YES'?'green':'red'}">${c.side}</span></td><td>${c.bracket}</td><td class="mono">${c.priceCents}¢</td><td>${c.position || '—'}</td></tr>`).join('')}</tbody></table>
+    <table><thead><tr><th>City</th><th>Market</th><th>Side</th><th>Bracket</th><th>Price</th><th>Position</th></tr></thead>
+    <tbody>${res.candidates.map(c => `<tr><td>${c.city}</td><td>${c.market === 'low' ? 'Low' : 'High'}</td><td><span class="pill ${c.side==='YES'?'green':'red'}">${c.side}</span></td><td>${c.bracket}</td><td class="mono">${c.priceCents}¢</td><td>${c.position || '—'}</td></tr>`).join('')}</tbody></table>
     <div class="empty-note">${res.count} candidate${res.count>1?'s':''} found — this is a preview only, no trades were placed.</div>`;
 }
 
@@ -1703,6 +1706,7 @@ async function liveLoadAll() {
     const sel = document.getElementById('liveSource');
     sel.innerHTML = '<option value="">— choose a paper account —</option>' +
       (accRes.accounts || []).map(a => `<option value="${liveEsc(a.id)}">${liveEsc(a.name)}</option>`).join('');
+    LIVE_PAPER_ACCOUNTS = accRes.accounts || [];
     liveRender(settings);
     document.getElementById('liveLockedMsg').textContent = '';
     document.getElementById('liveForm').style.display = '';
@@ -1714,6 +1718,7 @@ async function liveLoadAll() {
 function liveRender(s) {
   document.getElementById('liveEnabled').checked = !!s.enabled;
   document.getElementById('liveSource').value = s.sourceAccountId || '';
+  liveCheckSourceMarket();
   document.getElementById('liveSideYes').checked = (s.sides || []).includes('YES');
   document.getElementById('liveSideNo').checked = (s.sides || []).includes('NO');
   document.getElementById('liveStake').value = s.stakePerOrderUSD;
@@ -1915,6 +1920,19 @@ function liveDownloadCsv() {
   a.click();
 }
 let LIVE_SETTINGS = {};
+let LIVE_PAPER_ACCOUNTS = [];
+// The laptop copier only knows High temp markets so far — warn if the copied
+// paper account can open Low temp trades.
+function liveCheckSourceMarket() {
+  const el = document.getElementById('liveSourceWarn');
+  if (!el) return;
+  const id = document.getElementById('liveSource').value;
+  const acc = LIVE_PAPER_ACCOUNTS.find(a => a.id === id);
+  const mt = acc && acc.settings ? acc.settings.marketType : 'high';
+  el.innerHTML = (mt === 'low' || mt === 'both')
+    ? '<span class="pill red">Warning</span> This paper account trades Low temp markets. The laptop copier only knows High temp markets, so don\'t copy it to real money until the copier is updated.'
+    : '';
+}
 function renderLiveTarget() {
   const open = LIVE_LAST_TRADES.filter(t => t.status === 'open');
   renderTargetRow('liveTargetRow', {

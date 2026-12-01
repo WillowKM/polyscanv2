@@ -78,9 +78,9 @@
           "NO"
         ],
         "bracketPosition": "any",
-        "avoidPredicted": true,
-        "skipUnstable": true,
-        "onePerCityPerDay": true,
+        "avoidPredicted": false,
+        "skipUnstable": false,
+        "onePerCityPerDay": false,
         "maxTradesPerDay": 0,
         "requireDoubleBracket": true
       },

@@ -218,6 +218,9 @@ tr:hover td { background:rgba(255,255,255,0.02); }
 
   <div class="stat-row" id="botStatRow"></div>
 
+  <!-- QUEUE: cities picked from the scanner, traded first when a slot frees up -->
+  <div id="botQueueBox" style="margin-top:12px;font-size:12px;"></div>
+
   <!-- DAILY TARGET for this paper account: portfolio comes from the account itself -->
   <div style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:8px;">
     <h2 style="margin-bottom:8px;">Daily Target <span class="note">— resets each SAST day. Portfolio = this account's equity at the start of today.</span></h2>
@@ -1292,6 +1295,8 @@ async function loadBotAccounts() {
 
 function onBotAccountChange() {
   BOT_CURRENT_ACCOUNT_ID = document.getElementById('botAccountSelect').value;
+  BOT_PREVIEW = [];   // a preview belongs to the account it was run for
+  document.getElementById('botPreviewWrap').innerHTML = '';
   refreshBotAccount();
 }
 
@@ -1300,6 +1305,8 @@ async function refreshBotAccount(full = true) {
   const acc = await fetch(`/api/bot/accounts/${BOT_CURRENT_ACCOUNT_ID}`).then(r => r.json());
   if (acc.error) return;
   renderBotStats(acc);
+  BOT_QUEUE = acc.queue || [];
+  renderBotQueue();
   if (full) {
     document.getElementById('botTargetPct').value      = acc.settings.dailyTargetPct ?? '';
     document.getElementById('botTargetExposure').value = acc.settings.dailyExposureCap ?? '';
@@ -1371,6 +1378,31 @@ async function saveBotTarget() {
   msg.textContent = r.error ? 'Not saved: ' + r.error : 'Saved.';
   if (!r.error) refreshBotAccount(false);
 }
+
+// ── QUEUE: specific trades picked from "Scan now (preview)" ─────────────
+let BOT_QUEUE = [];
+function queueKey(x) { return `${x.city}|${x.market === 'low' ? 'low' : 'high'}|${x.side}|${x.bracket}`; }
+function renderBotQueue() {
+  const el = document.getElementById('botQueueBox');
+  if (!el) return;
+  el.innerHTML = BOT_QUEUE.length
+    ? `<b>Queue</b> <span class="muted">— traded first when a slot frees up, if the price is still in range. Clears at midnight SAST.</span><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">${
+        BOT_QUEUE.map((q, i) => `<span class="pill orange">${i + 1}. ${q.city} ${q.side} ${q.bracket}${q.market === 'low' ? ' (Low)' : ''} <a href="#" style="color:inherit;margin-left:4px;" title="Remove from queue" onclick="event.preventDefault();unqueueTrade(BOT_QUEUE[${i}])">✕</a></span>`).join('')}</div>`
+    : `<span class="muted">Queue is empty. Click <b>Scan now (preview)</b>, then <b>+ Queue</b> on a trade you want the bot to take next.</span>`;
+}
+async function queueCall(path, entry) {
+  if (!BOT_CURRENT_ACCOUNT_ID) { alert('Open a paper account first.'); return; }
+  const r = await fetch(`/api/bot/accounts/${BOT_CURRENT_ACCOUNT_ID}/${path}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ city: entry.city, market: entry.market, side: entry.side, bracket: entry.bracket }),
+  }).then(r => r.json()).catch(e => ({ error: e.message }));
+  if (r.error) { alert('Queue not updated: ' + r.error); return; }
+  BOT_QUEUE = r.queue;
+  renderBotQueue();
+  renderBotPreview();
+}
+function queueTrade(entry)   { return queueCall('queue', entry); }
+function unqueueTrade(entry) { return queueCall('queue/remove', entry); }
 
 // ── OPPORTUNITY SCANNER toggle (header button) ───────────────────────────
 function toggleScanner() {
@@ -1481,10 +1513,19 @@ async function scanPreview() {
   const res = await fetch('/api/bot/scan-preview', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) }).then(r => r.json());
   if (!res.ok) { document.getElementById('botPreviewWrap').innerHTML = `<div class="empty-note">Scan failed: ${res.error}</div>`; return; }
   if (!res.count) { document.getElementById('botPreviewWrap').innerHTML = `<div class="empty-note">No candidates match these settings right now. Nothing would be traded this tick.</div>`; return; }
-  document.getElementById('botPreviewWrap').innerHTML = `
-    <table><thead><tr><th>City</th><th>Market</th><th>Side</th><th>Bracket</th><th>Price</th><th>Position</th></tr></thead>
-    <tbody>${res.candidates.map(c => `<tr><td>${c.city}</td><td>${c.market === 'low' ? 'Low' : 'High'}</td><td><span class="pill ${c.side==='YES'?'green':'red'}">${c.side}</span></td><td>${c.bracket}</td><td class="mono">${c.priceCents}¢</td><td>${c.position || '—'}</td></tr>`).join('')}</tbody></table>
-    <div class="empty-note">${res.count} candidate${res.count>1?'s':''} found — this is a preview only, no trades were placed.</div>`;
+  BOT_PREVIEW = res.candidates.map(c => ({ city: c.city, market: c.market || 'high', side: c.side, bracket: c.bracket, priceCents: c.priceCents, position: c.position }));
+  renderBotPreview(res.count);
+}
+let BOT_PREVIEW = [];
+function renderBotPreview(count) {
+  const wrap = document.getElementById('botPreviewWrap');
+  if (!BOT_PREVIEW.length) return;
+  const queued = new Set(BOT_QUEUE.map(queueKey));
+  wrap.innerHTML = `
+    <table><thead><tr><th>City</th><th>Market</th><th>Side</th><th>Bracket</th><th>Price</th><th>Position</th><th></th></tr></thead>
+    <tbody>${BOT_PREVIEW.map((c, i) => `<tr><td>${c.city}</td><td>${c.market === 'low' ? 'Low' : 'High'}</td><td><span class="pill ${c.side==='YES'?'green':'red'}">${c.side}</span></td><td>${c.bracket}</td><td class="mono">${c.priceCents}¢</td><td>${c.position || '—'}</td>
+      <td>${queued.has(queueKey(c)) ? '<span class="pill orange">QUEUED</span>' : `<button class="btn secondary small" title="Trade this next when a slot frees up, if the price is still in range" onclick="queueTrade(BOT_PREVIEW[${i}])">+ Queue</button>`}</td></tr>`).join('')}</tbody></table>
+    <div class="empty-note">${count ?? BOT_PREVIEW.length} candidate${(count ?? BOT_PREVIEW.length) > 1 ? 's' : ''} found — preview only, no trades were placed. Use <b>+ Queue</b> to have the bot take one next.</div>`;
 }
 
 function fmtTs(iso) {

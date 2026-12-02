@@ -3423,6 +3423,28 @@ function sastDateKey(iso) {
   return d.toISOString().slice(0, 10); // YYYY-MM-DD in SAST
 }
 
+// Queue: specific trades picked from the account's "Scan now (preview)" list.
+// Entry = { city, market, side, bracket, day }. day is the SAST date it was
+// queued; older entries are dropped, so a queue never carries to the next day.
+function botQueueKey(x) {
+  return `${x.city}|${x.market === 'low' ? 'low' : 'high'}|${x.side}|${x.bracket}`;
+}
+function botActiveQueue(acc, todayKey = sastDateKey()) {
+  const q = Array.isArray(acc.queue) ? acc.queue : [];
+  const active = q.filter(e => e && e.city && e.bracket && e.side && e.day === todayKey);
+  if (active.length !== q.length) acc.queue = active;
+  return active;
+}
+// Queued trades first (in queue order), then everything else. A queued trade
+// only appears if the scan still lists it — i.e. its price is still in range
+// and every other input still allows it.
+function botOrderWithQueue(candidates, queue) {
+  const byKey = new Map(candidates.map(c => [botQueueKey(c), c]));
+  const queued = queue.map(e => byKey.get(botQueueKey(e))).filter(Boolean);
+  const qKeys = new Set(queue.map(botQueueKey));
+  return [...queued, ...candidates.filter(c => !qKeys.has(botQueueKey(c)))];
+}
+
 // New entries today (SAST), not counting automatic scalp re-buys.
 function botTodaysEntries(acc, todayKey) {
   return acc.trades.filter(t => !t.scalpChainId && t.openedAt && sastDateKey(t.openedAt) === todayKey);
@@ -3439,7 +3461,8 @@ async function processAccountEntries(accountId, acc) {
   if (slotsLeft <= 0 || cashLeft < 1) return;
   if (maxPerDay > 0 && todayCount >= maxPerDay) return;
 
-  const candidates = await botScanCandidates(settings);
+  const queue = botActiveQueue(acc, todayKey);
+  const candidates = botOrderWithQueue(await botScanCandidates(settings), queue);
   for (const cand of candidates) {
     if (slotsLeft <= 0 || cashLeft < 1) break;
     if (maxPerDay > 0 && todayCount >= maxPerDay) break;
@@ -3457,6 +3480,8 @@ async function processAccountEntries(accountId, acc) {
       openedAt: new Date().toISOString(), settledAt: null, profit: 0,
     });
     slotsLeft--; cashLeft -= stake; todayCount++;
+    // A queued trade is done once it's placed.
+    acc.queue = (acc.queue || []).filter(e => botQueueKey(e) !== botQueueKey(cand));
   }
 }
 
@@ -3597,8 +3622,42 @@ app.get('/api/bot/accounts/:id', async (req, res) => {
       const unrealizedProfit = parseFloat((shares * (currentSideCents / 100) - t.stake).toFixed(4));
       return { ...t, currentPriceCents: currentSideCents, unrealizedProfit };
     }));
-    res.json({ id: acc.id, name: acc.name, settings: acc.settings, trades, ...botAccountBalance(acc) });
+    res.json({ id: acc.id, name: acc.name, settings: acc.settings, trades, queue: botActiveQueue(acc), ...botAccountBalance(acc) });
   } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// Queue one specific trade (from the account's scan preview) for the next free slot today.
+function botQueueEntryFromBody(b) {
+  const e = {
+    city: String(b.city || ''), market: b.market === 'low' ? 'low' : 'high',
+    side: b.side === 'YES' ? 'YES' : 'NO', bracket: String(b.bracket || ''),
+  };
+  return (CITY_SLUGS[e.city] && e.bracket) ? e : null;
+}
+app.post('/api/bot/accounts/:id/queue', async (req, res) => {
+  try {
+    const bot = await loadBot();
+    const acc = bot.accounts[req.params.id];
+    if (!acc) return res.status(404).json({ error: 'account not found' });
+    const e = botQueueEntryFromBody(req.body || {});
+    if (!e) return res.status(400).json({ error: 'need city, side and bracket' });
+    const q = botActiveQueue(acc);
+    if (!q.some(x => botQueueKey(x) === botQueueKey(e))) q.push({ ...e, day: sastDateKey(), addedAt: new Date().toISOString() });
+    acc.queue = q;
+    await saveBot(bot);
+    res.json({ queue: acc.queue });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+app.post('/api/bot/accounts/:id/queue/remove', async (req, res) => {
+  try {
+    const bot = await loadBot();
+    const acc = bot.accounts[req.params.id];
+    if (!acc) return res.status(404).json({ error: 'account not found' });
+    const e = botQueueEntryFromBody(req.body || {});
+    acc.queue = botActiveQueue(acc).filter(x => !e || botQueueKey(x) !== botQueueKey(e));
+    await saveBot(bot);
+    res.json({ queue: acc.queue });
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 app.delete('/api/bot/accounts/:id', async (req, res) => {

@@ -2148,6 +2148,27 @@
       },
       "trades": [
         {
+          "id": "1796209413987-9mx9q",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Munich",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "1°C",
+          "stake": 125,
+          "entryPriceCents": 82,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T11:03:33.987Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796169727808-epy4a",
           "accountId": "acc_1796121125908_n1jas",
           "city": "Panama City",
@@ -2256,7 +2277,8 @@
           "profit": 27.439,
           "autoResolved": true
         }
-      ]
+      ],
+      "queue": []
     },
     "acc_1796121398379_py9dg": {
       "id": "acc_1796121398379_py9dg",

@@ -69,7 +69,7 @@
         "stopLossUnit": "cents",
         "stopLossValue": 10,
         "autoTradeEnabled": true,
-        "dailyTargetPct": 20,
+        "dailyTargetPct": 5,
         "dailyExposureCap": 2000,
         "engine": "inputs",
         "legacyStrategy": "3",

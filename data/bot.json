@@ -2213,14 +2213,15 @@
           "bracketLabel": "64-65°F",
           "stake": 500,
           "entryPriceCents": 94,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-01T21:27:00.805Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-02T00:12:09.758Z",
+          "profit": 31.9149,
+          "autoResolved": true
         }
       ]
     },
@@ -2809,6 +2810,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796170331843-fgl3k",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Shanghai",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "22°C",
+          "stake": 50,
+          "entryPriceCents": 78,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T00:12:11.843Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796170027538-hvlyl",
           "accountId": "acc_1796134684990_6jtaj",

@@ -86,27 +86,6 @@
       },
       "trades": [
         {
-          "id": "1796249898414-i4yun",
-          "accountId": "acc_1795470147659_k4md5",
-          "city": "Panama City",
-          "code": null,
-          "strategy": null,
-          "side": "NO",
-          "market": "high",
-          "position": "favourite",
-          "bracketLabel": "31°C",
-          "stake": 1000,
-          "entryPriceCents": 84,
-          "status": "open",
-          "cashoutPriceCents": null,
-          "scalpChainId": null,
-          "qualifies": null,
-          "edgePct": null,
-          "openedAt": "2026-12-02T22:18:18.414Z",
-          "settledAt": null,
-          "profit": 0
-        },
-        {
           "id": "1796239096960-xopvx",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Dallas",
@@ -126,6 +105,28 @@
           "openedAt": "2026-12-02T19:18:16.960Z",
           "settledAt": null,
           "profit": 0
+        },
+        {
+          "id": "1796249898414-i4yun",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Panama City",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "31°C",
+          "stake": 1000,
+          "entryPriceCents": 84,
+          "status": "WIN",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T22:18:18.414Z",
+          "settledAt": "2026-12-02T22:28:16.946Z",
+          "profit": 190.4762,
+          "autoResolved": true
         },
         {
           "id": "1796195821550-391vu",
@@ -1335,14 +1336,15 @@
           "bracketLabel": "30°C",
           "stake": 12.3,
           "entryPriceCents": 81,
-          "status": "open",
+          "status": "LOSS",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-02T04:27:00.530Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-02T22:28:19.454Z",
+          "profit": -12.3,
+          "autoResolved": true
         },
         {
           "id": "1796169727458-i8g3u",
@@ -2217,14 +2219,15 @@
           "bracketLabel": "30°C",
           "stake": 125,
           "entryPriceCents": 82,
-          "status": "open",
+          "status": "LOSS",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-02T00:02:07.808Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-02T22:28:19.496Z",
+          "profit": -125,
+          "autoResolved": true
         },
         {
           "id": "1796209413987-9mx9q",
@@ -3142,14 +3145,15 @@
           "bracketLabel": "30°C",
           "stake": 50,
           "entryPriceCents": 80,
-          "status": "open",
+          "status": "LOSS",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-02T04:37:22.274Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-02T22:28:19.670Z",
+          "profit": -50,
+          "autoResolved": true
         },
         {
           "id": "1796237598012-2u4hk",

@@ -2559,7 +2559,7 @@
         "stopLossUnit": "cents",
         "stopLossValue": 10,
         "autoTradeEnabled": true,
-        "dailyTargetPct": 20,
+        "dailyTargetPct": 10,
         "dailyExposureCap": 1000
       },
       "trades": [

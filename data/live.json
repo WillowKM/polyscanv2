@@ -7,8 +7,8 @@
       "YES",
       "NO"
     ],
-    "stakePerOrderUSD": 2,
-    "dailySpendLimitUSD": 10,
+    "stakePerOrderUSD": 20,
+    "dailySpendLimitUSD": 500,
     "minEntryPriceCents": 85,
     "maxEntryPriceCents": 95,
     "maxPriceMoveCents": 3,

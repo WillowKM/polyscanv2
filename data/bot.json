@@ -2944,6 +2944,27 @@
       },
       "trades": [
         {
+          "id": "1796198520132-qfdw6",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Jeddah",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "31°C or higher",
+          "stake": 50,
+          "entryPriceCents": 74,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T08:02:00.132Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796186242274-5dt02",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Panama City",

@@ -86,6 +86,27 @@
       },
       "trades": [
         {
+          "id": "1796195821550-391vu",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Ankara",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "4°C",
+          "stake": 1000,
+          "entryPriceCents": 89,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T07:17:01.550Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796169723631-i65fa",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Jeddah",
@@ -2362,14 +2383,15 @@
           "bracketLabel": "35°C",
           "stake": 250,
           "entryPriceCents": 90,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-02T00:02:08.873Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-02T07:17:07.609Z",
+          "profit": 27.7778,
+          "autoResolved": true
         },
         {
           "id": "1796169728873-l1sv5",

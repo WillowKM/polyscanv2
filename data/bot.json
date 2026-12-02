@@ -1195,16 +1195,7 @@
           "autoResolved": true
         }
       ],
-      "queue": [
-        {
-          "city": "Munich",
-          "market": "high",
-          "side": "NO",
-          "bracket": "1°C",
-          "day": "2026-12-02",
-          "addedAt": "2026-12-02T10:16:44.585Z"
-        }
-      ]
+      "queue": []
     },
     "acc_1795703250916_bswoe": {
       "id": "acc_1795703250916_bswoe",

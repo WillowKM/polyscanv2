@@ -3353,15 +3353,10 @@ async function botCityWeather(city) {
   } catch (e) { return null; }
 }
 
-// queuedCities: cities picked from the scanner's Queue button. They're scanned
-// first (in queue order) and are allowed even if not ticked in the account's
-// city list; every other input (prices, position, limits) still applies.
-async function botScanCandidates(settings, queuedCities = []) {
+async function botScanCandidates(settings) {
   const cityFilter = (settings.cities && settings.cities.length) ? new Set(settings.cities) : null;
   const allCityNames = Object.keys(CITY_SLUGS);
-  const queued = queuedCities.filter(c => CITY_SLUGS[c]);
-  const regular = (cityFilter ? allCityNames.filter(c => cityFilter.has(c)) : allCityNames).filter(c => !queued.includes(c));
-  const cityNames = [...queued, ...regular];
+  const cityNames = cityFilter ? allCityNames.filter(c => cityFilter.has(c)) : allCityNames;
   const needWeather = !!(settings.skipUnstable || settings.avoidPredicted);
 
   const markets = settings.marketType === 'both' ? ['high', 'low'] : [settings.marketType === 'low' ? 'low' : 'high'];
@@ -3428,13 +3423,26 @@ function sastDateKey(iso) {
   return d.toISOString().slice(0, 10); // YYYY-MM-DD in SAST
 }
 
-// Queue: [{ city, day }] — day is the SAST date it was queued; entries from
-// earlier days are dropped, so a queue never carries over to the next day.
+// Queue: specific trades picked from the account's "Scan now (preview)" list.
+// Entry = { city, market, side, bracket, day }. day is the SAST date it was
+// queued; older entries are dropped, so a queue never carries to the next day.
+function botQueueKey(x) {
+  return `${x.city}|${x.market === 'low' ? 'low' : 'high'}|${x.side}|${x.bracket}`;
+}
 function botActiveQueue(acc, todayKey = sastDateKey()) {
   const q = Array.isArray(acc.queue) ? acc.queue : [];
-  const active = q.filter(e => e && e.city && e.day === todayKey);
+  const active = q.filter(e => e && e.city && e.bracket && e.side && e.day === todayKey);
   if (active.length !== q.length) acc.queue = active;
   return active;
+}
+// Queued trades first (in queue order), then everything else. A queued trade
+// only appears if the scan still lists it — i.e. its price is still in range
+// and every other input still allows it.
+function botOrderWithQueue(candidates, queue) {
+  const byKey = new Map(candidates.map(c => [botQueueKey(c), c]));
+  const queued = queue.map(e => byKey.get(botQueueKey(e))).filter(Boolean);
+  const qKeys = new Set(queue.map(botQueueKey));
+  return [...queued, ...candidates.filter(c => !qKeys.has(botQueueKey(c)))];
 }
 
 // New entries today (SAST), not counting automatic scalp re-buys.
@@ -3453,8 +3461,8 @@ async function processAccountEntries(accountId, acc) {
   if (slotsLeft <= 0 || cashLeft < 1) return;
   if (maxPerDay > 0 && todayCount >= maxPerDay) return;
 
-  const queuedCities = botActiveQueue(acc, todayKey).map(e => e.city);
-  const candidates = await botScanCandidates(settings, queuedCities);
+  const queue = botActiveQueue(acc, todayKey);
+  const candidates = botOrderWithQueue(await botScanCandidates(settings), queue);
   for (const cand of candidates) {
     if (slotsLeft <= 0 || cashLeft < 1) break;
     if (maxPerDay > 0 && todayCount >= maxPerDay) break;
@@ -3472,8 +3480,8 @@ async function processAccountEntries(accountId, acc) {
       openedAt: new Date().toISOString(), settledAt: null, profit: 0,
     });
     slotsLeft--; cashLeft -= stake; todayCount++;
-    // A queued city is done once it gets its trade.
-    if (queuedCities.includes(cand.city)) acc.queue = (acc.queue || []).filter(e => e.city !== cand.city);
+    // A queued trade is done once it's placed.
+    acc.queue = (acc.queue || []).filter(e => botQueueKey(e) !== botQueueKey(cand));
   }
 }
 
@@ -3618,30 +3626,38 @@ app.get('/api/bot/accounts/:id', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// Queue a city (from the scanner) for this account's next free slot today.
+// Queue one specific trade (from the account's scan preview) for the next free slot today.
+function botQueueEntryFromBody(b) {
+  const e = {
+    city: String(b.city || ''), market: b.market === 'low' ? 'low' : 'high',
+    side: b.side === 'YES' ? 'YES' : 'NO', bracket: String(b.bracket || ''),
+  };
+  return (CITY_SLUGS[e.city] && e.bracket) ? e : null;
+}
 app.post('/api/bot/accounts/:id/queue', async (req, res) => {
   try {
     const bot = await loadBot();
     const acc = bot.accounts[req.params.id];
     if (!acc) return res.status(404).json({ error: 'account not found' });
-    const city = String((req.body && req.body.city) || '');
-    if (!CITY_SLUGS[city]) return res.status(400).json({ error: 'unknown city' });
+    const e = botQueueEntryFromBody(req.body || {});
+    if (!e) return res.status(400).json({ error: 'need city, side and bracket' });
     const q = botActiveQueue(acc);
-    if (!q.some(e => e.city === city)) q.push({ city, day: sastDateKey(), addedAt: new Date().toISOString() });
+    if (!q.some(x => botQueueKey(x) === botQueueKey(e))) q.push({ ...e, day: sastDateKey(), addedAt: new Date().toISOString() });
     acc.queue = q;
     await saveBot(bot);
     res.json({ queue: acc.queue });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
-app.delete('/api/bot/accounts/:id/queue/:city', async (req, res) => {
+app.post('/api/bot/accounts/:id/queue/remove', async (req, res) => {
   try {
     const bot = await loadBot();
     const acc = bot.accounts[req.params.id];
     if (!acc) return res.status(404).json({ error: 'account not found' });
-    acc.queue = botActiveQueue(acc).filter(e => e.city !== req.params.city);
+    const e = botQueueEntryFromBody(req.body || {});
+    acc.queue = botActiveQueue(acc).filter(x => !e || botQueueKey(x) !== botQueueKey(e));
     await saveBot(bot);
     res.json({ queue: acc.queue });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 app.delete('/api/bot/accounts/:id', async (req, res) => {

@@ -82,7 +82,7 @@
         "skipUnstable": true,
         "onePerCityPerDay": true,
         "maxTradesPerDay": 0,
-        "requireDoubleBracket": true
+        "requireDoubleBracket": false
       },
       "trades": [
         {

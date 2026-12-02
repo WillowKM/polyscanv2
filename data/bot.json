@@ -2093,6 +2093,27 @@
       },
       "trades": [
         {
+          "id": "1796171221905-oedtn",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Beijing",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "10°C",
+          "stake": 125,
+          "entryPriceCents": 80,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T00:27:01.905Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796169727808-epy4a",
           "accountId": "acc_1796121125908_n1jas",
           "city": "Panama City",

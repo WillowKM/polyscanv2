@@ -29,7 +29,7 @@
 }
 * { box-sizing:border-box; margin:0; padding:0; }
 html,body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; }
-body { padding:16px; max-width:1400px; margin:0 auto; }
+body { padding:16px; max-width:1800px; margin:0 auto; }
 
 .hdr { display:flex; align-items:center; gap:14px; padding:10px 16px; background:var(--bg2); border:1px solid var(--border); border-radius:8px; margin-bottom:14px; flex-wrap:wrap; }
 .logo { font-family:'Orbitron',monospace; font-size:14px; font-weight:700; letter-spacing:1.5px; color:var(--accent); }
@@ -216,6 +216,9 @@ tr:hover td { background:rgba(255,255,255,0.02); }
     <button class="btn secondary small" id="botDeleteAccBtn" onclick="deleteCurrentBotAccount()">Delete account</button>
   </div>
 
+  <!-- EQUITY CHART: the main view — big, right under the account picker -->
+  <div id="botChartWrap" style="margin-bottom:16px;"></div>
+
   <div class="stat-row" id="botStatRow"></div>
 
   <!-- QUEUE: cities picked from the scanner, traded first when a slot frees up -->
@@ -233,7 +236,7 @@ tr:hover td { background:rgba(255,255,255,0.02); }
     <div class="stat-row" id="botTargetRow"></div>
   </div>
 
-  <div id="botChartWrap" style="margin-top:14px;"></div>
+
 
   <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
     <h2 style="margin-bottom:10px;">What to trade <span class="note">— no strategies: the bot trades exactly what these inputs say</span></h2>
@@ -1232,6 +1235,7 @@ function setMode(mode) {
 async function initBotPanel() {
   if (!document.getElementById('botCitiesBox').children.length) {
     const { cities } = await fetch('/api/bot/cities').then(r => r.json());
+    cities.forEach(c => { CITY_META[c.city] = c; });
     document.getElementById('botCitiesBox').innerHTML = cities.map(c => `
       <label class="bot-city-row" data-city="${c.city.toLowerCase()}" data-group="${c.group || 'other'}"
              style="display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:5px;cursor:pointer;">
@@ -1323,7 +1327,7 @@ async function refreshBotAccount(full = true) {
   // it on every poll was snapping any unsaved tick back to the last-saved
   // value, which looked like checkboxes "disappearing" mid-click.
   if (full) renderBotSettingsForm(acc.settings);
-  renderBotTrades(acc.trades);
+  renderBotTrades(acc.trades, acc.startingBalance || 0, acc.settings || {});
 }
 
 // ── DAILY TARGET (per account) ───────────────────────────────────────────
@@ -1535,6 +1539,218 @@ function fmtTs(iso) {
   return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
+// ── TRADE HISTORY HELPERS ────────────────────────────────────────────────
+const CITY_META = {};   // city -> { tz, wuUrl, nwsUrl, ... } from /api/bot/cities
+
+// "Dec 2, 09:17" in a given time zone.
+function fmtInTz(iso, tz) {
+  const d = new Date(iso);
+  if (!iso || isNaN(d)) return '—';
+  return d.toLocaleString('en-GB', { timeZone: tz, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+// Opened / Closed, each in SAST and the city's own local time.
+function tradeTimesCell(t) {
+  const tz = (CITY_META[t.city] || {}).tz;
+  const line = (label, iso) => `<div><span class="muted">${label}</span> ${fmtInTz(iso, 'Africa/Johannesburg')} SAST${tz ? ` <span class="muted">· ${fmtInTz(iso, tz).split(', ')[1] || ''} ${t.city}</span>` : ''}</div>`;
+  return `<td style="font-size:11px;white-space:nowrap;line-height:1.5;">${line('Open', t.openedAt)}${t.settledAt ? line('Close', t.settledAt) : ''}</td>`;
+}
+// City name plus small weather links: WU = the page Polymarket resolves on
+// (for the trade's local date), NWS = weather.gov for US cities.
+function cityWithLinks(city, iso) {
+  const m = CITY_META[city] || {};
+  let wu = m.wuUrl;
+  if (wu && iso && m.tz) {
+    const [y, mo, d] = new Date(iso).toLocaleDateString('en-CA', { timeZone: m.tz }).split('-').map(Number);
+    wu += `/date/${y}-${mo}-${d}`;
+  }
+  const a = (href, label, title) => href ? ` <a href="${href}" target="_blank" rel="noopener" title="${title}" style="font-size:9.5px;color:var(--muted);text-decoration:underline;">${label}</a>` : '';
+  return `${city}${a(wu, 'WU', 'Wunderground history (Polymarket resolution source)')}${a(m.nwsUrl, 'NWS', 'weather.gov forecast')}`;
+}
+
+// Candle equity chart: one candle per closed trade, from the balance before
+// it to the balance after it (green = up, red = down). Scrolls sideways;
+// hover a candle for details, click it to jump to the trade in the table.
+// opts (all optional):
+//   title, onClick      label + click handler name
+//   stats               stats bar: win rate vs break-even, avg win/loss
+//   drawdown            shade the biggest fall from a peak
+//   targetPct           dashed daily-target line per SAST day (% of start-of-day balance)
+//   filters             City / Market / Position filter buttons
+//   openTrades          open trades as hollow grey candles at the end
+const CC_STATE = {};
+function renderCandleChart(wrapId, closedTrades, startAmount, opts = {}) {
+  CC_STATE[wrapId] = CC_STATE[wrapId] || { filter: { city: '', market: '', position: '' } };
+  Object.assign(CC_STATE[wrapId], { closedTrades, startAmount, opts });
+  drawCandleChart(wrapId);
+}
+// Big charts follow the window size.
+let CC_RESIZE_T = null;
+window.addEventListener('resize', () => {
+  clearTimeout(CC_RESIZE_T);
+  CC_RESIZE_T = setTimeout(() => Object.keys(CC_STATE).forEach(id => { if (CC_STATE[id].opts && CC_STATE[id].opts.big) drawCandleChart(id); }), 250);
+});
+function ccSetFilter(wrapId, key, val) { CC_STATE[wrapId].filter[key] = val; drawCandleChart(wrapId); }
+function ccStats(trades) {
+  const wins = trades.filter(t => t.profit > 0), losses = trades.filter(t => t.profit <= 0);
+  const avgW = wins.length ? wins.reduce((s, t) => s + t.profit, 0) / wins.length : 0;
+  const avgL = losses.length ? -losses.reduce((s, t) => s + t.profit, 0) / losses.length : 0;
+  const winRate = trades.length ? 100 * wins.length / trades.length : 0;
+  const breakEven = (avgW + avgL) > 0 ? 100 * avgL / (avgW + avgL) : null;
+  return { n: trades.length, wins: wins.length, losses: losses.length, avgW, avgL, winRate, breakEven,
+           winsPerLoss: avgW > 0 ? avgL / avgW : null };
+}
+function drawCandleChart(wrapId) {
+  const { closedTrades, startAmount, opts, filter } = CC_STATE[wrapId];
+  const wrap = document.getElementById(wrapId);
+  const money = v => `${v < 0 ? '-' : ''}$${Math.abs(v).toFixed(2)}`;
+  const moneyR = v => `${v < 0 ? '-' : ''}$${Math.round(Math.abs(v)).toLocaleString('en-US')}`;
+  const sast = iso => fmtInTz(iso, 'Africa/Johannesburg');
+
+  // Filters
+  const all = [...closedTrades].filter(t => t.settledAt).sort((a, b) => new Date(a.settledAt) - new Date(b.settledAt));
+  const filtered = all.filter(t => (!filter.city || t.city === filter.city)
+    && (!filter.market || (t.market || 'high') === filter.market)
+    && (!filter.position || t.position === filter.position));
+  const isFiltered = !!(filter.city || filter.market || filter.position);
+  let filterBar = '';
+  if (opts.filters) {
+    const cities = [...new Set(all.map(t => t.city))].sort();
+    const sel = (key, options) => `<select onchange="ccSetFilter('${wrapId}','${key}',this.value)" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:4px 8px;font-size:11.5px;">${
+      options.map(([v, l]) => `<option value="${v}" ${filter[key] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+    filterBar = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:11.5px;">
+      <span class="muted">Show:</span>
+      ${sel('city', [['', 'All cities'], ...cities.map(c => [c, c])])}
+      ${sel('market', [['', 'High + Low'], ['high', 'High temp'], ['low', 'Low temp']])}
+      ${sel('position', [['', 'Any position'], ['lower', '↓ Lower brackets'], ['higher', '↑ Higher brackets']])}
+      ${isFiltered ? `<span class="muted">· ${filtered.length} of ${all.length} trades</span>` : ''}
+    </div>`;
+  }
+  if (!filtered.length) {
+    wrap.innerHTML = filterBar + `<div class="empty-note">${all.length ? 'No closed trades match this filter.' : 'The equity chart appears once a trade has settled.'}</div>`;
+    return;
+  }
+
+  // Candles (a filtered view shows the running P&L of just those trades)
+  const base = isFiltered ? 0 : startAmount;
+  let bal = base;
+  const candles = filtered.map((t, i) => { const open = bal; bal += Number(t.profit) || 0; return { t, i, open, close: bal }; });
+  const openC = (opts.openTrades || []).filter(t => t.unrealizedProfit != null && !isFiltered).map((t, k) => {
+    const open = bal; return { t, i: candles.length + k, open, close: open + t.unrealizedProfit, live: true };
+  });
+  const allC = [...candles, ...openC];
+
+  // Daily target levels per SAST day (start-of-day balance x target %)
+  const pct = Number(opts.targetPct) || 0;
+  const days = [];
+  if (pct > 0 && !isFiltered) candles.forEach(c => {
+    const day = sast(c.t.settledAt).split(',')[0];
+    const last = days[days.length - 1];
+    if (!last || last.day !== day) days.push({ day, from: c.i, to: c.i, level: c.open * (1 + pct / 100), start: c.open, end: c.close });
+    else { last.to = c.i; last.end = c.close; }
+  });
+
+  // Biggest fall from a peak
+  let dd = null;
+  if (opts.drawdown) {
+    let peakV = base, peakI = -1, best = 0;
+    candles.forEach(c => {
+      if (c.open > peakV) { peakV = c.open; peakI = c.i; }
+      if (c.close > peakV) { peakV = c.close; peakI = c.i + 1; }
+      if (peakV - c.close > best) { best = peakV - c.close; dd = { from: Math.max(0, peakI), to: c.i, amount: best, peak: peakV, trough: c.close }; }
+    });
+  }
+
+  const vals = allC.flatMap(c => [c.open, c.close]).concat(days.map(d => d.level));
+  let min = Math.min(...vals), max = Math.max(...vals);
+  const pad = ((max - min) || Math.abs(max) || 1) * 0.08; min -= pad; max += pad;
+  const h = opts.big ? Math.max(340, Math.round(window.innerHeight * 0.62)) : 240;
+  const padT = 14, padB = 34, plotH = h - padT - padB, axisW = 64;
+  // Candles stretch to fill the available width; past that the chart scrolls.
+  const avail = Math.max(600, (wrap.clientWidth || 900) - axisW - 4);
+  const step = Math.min(60, Math.max(22, (avail - 30) / Math.max(1, allC.length)));
+  const cw = Math.round(Math.min(26, step * 0.6));
+  const w = Math.max(avail, allC.length * step + 30);
+  const y = v => padT + plotH - ((v - min) / (max - min)) * plotH;
+  const xOf = i => 14 + i * step;
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map(f => min + (max - min) * f);
+  const grid = ticks.map(v => `<line x1="0" y1="${y(v).toFixed(1)}" x2="${w}" y2="${y(v).toFixed(1)}" stroke="var(--border)" stroke-dasharray="4,3"/>`).join('');
+  const axis = ticks.map(v => `<text x="${axisW - 6}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${moneyR(v)}</text>`).join('');
+
+  const ddLayer = dd ? `<rect x="${xOf(dd.from) - 4}" y="${padT}" width="${xOf(dd.to) - xOf(dd.from) + cw + 8}" height="${plotH}" fill="#ff5c5c" opacity="0.09"/>
+      <line x1="${xOf(dd.from) - 4}" y1="${y(dd.peak).toFixed(1)}" x2="${xOf(dd.to) + cw + 4}" y2="${y(dd.peak).toFixed(1)}" stroke="#ff5c5c" stroke-dasharray="2,3" opacity="0.7"/>
+      <text x="${xOf(dd.to) + cw + 6}" y="${(y(dd.trough) + 4).toFixed(1)}" font-size="10" font-weight="600" fill="#ff8a8a">Biggest drop −${moneyR(dd.amount).replace('-', '')}</text>` : '';
+  const targetLayer = days.map(d => {
+    const hit = d.end >= d.level;
+    return `<line x1="${xOf(d.from) - 3}" y1="${y(d.level).toFixed(1)}" x2="${xOf(d.to) + cw + 3}" y2="${y(d.level).toFixed(1)}" stroke="${hit ? '#3fd67a' : '#f0b429'}" stroke-width="1.5" stroke-dasharray="5,3"><title>${d.day}: target ${moneyR(d.level)} (${pct}% of ${moneyR(d.start)}) — ${hit ? 'HIT' : 'missed'}, ended ${moneyR(d.end)}</title></line>`;
+  }).join('');
+
+  let lastDay = '', lastLabelX = -999;
+  const bars = allC.map(c => {
+    const x = xOf(c.i), up = c.close >= c.open;
+    const top = y(Math.max(c.open, c.close)), bot = y(Math.min(c.open, c.close));
+    const t = c.t;
+    const iso = c.live ? t.openedAt : t.settledAt;
+    const day = sast(iso).split(',')[0];
+    const newDay = !c.live && day !== lastDay;
+    if (newDay) lastDay = day;
+    const label = newDay && x - lastLabelX >= 44 ? (lastLabelX = x, `<text x="${x + cw / 2}" y="${h - 18}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${day}</text><line x1="${x - 4}" y1="${padT}" x2="${x - 4}" y2="${h - padB}" stroke="var(--border)" opacity="0.5"/>`) : '';
+    const tip = c.live
+      ? `OPEN — ${t.city} ${t.side} ${t.bracketLabel} · entry ${t.entryPriceCents}¢ · now ${t.currentPriceCents != null ? t.currentPriceCents.toFixed(1) + '¢' : '?'}\nUnrealised ${t.unrealizedProfit >= 0 ? '+' : ''}${money(t.unrealizedProfit)}\nOpened ${sast(t.openedAt)} SAST`
+      : `#${c.i + 1} ${t.city} ${t.side} ${t.bracketLabel} · entry ${t.entryPriceCents}¢ · ${t.status} ${t.profit >= 0 ? '+' : ''}${money(t.profit)}\n${money(c.open)} → ${money(c.close)}\nOpened ${sast(t.openedAt)} SAST · Closed ${sast(t.settledAt)} SAST`;
+    const shape = c.live
+      ? `<rect x="${x + 1}" y="${top.toFixed(1)}" width="${cw - 2}" height="${Math.max(2, bot - top).toFixed(1)}" rx="2" fill="none" stroke="#9aa4b2" stroke-width="1.5" stroke-dasharray="3,2"/>`
+      : `<rect x="${x}" y="${top.toFixed(1)}" width="${cw}" height="${Math.max(2, bot - top).toFixed(1)}" rx="2" fill="${up ? '#3fd67a' : '#ff5c5c'}"/>`;
+    const click = !c.live && opts.onClick ? `${opts.onClick}('${t.id}')` : '';
+    return `${label}<g style="cursor:pointer;" onclick="${click}"><title>${tip}</title>
+      <rect x="${x - 3}" y="${padT}" width="${cw + 6}" height="${plotH}" fill="transparent"/>${shape}</g>`;
+  }).join('');
+  const openLabel = openC.length ? `<line x1="${xOf(openC[0].i) - 4}" y1="${padT}" x2="${xOf(openC[0].i) - 4}" y2="${h - padB}" stroke="#9aa4b2" stroke-dasharray="2,3" opacity="0.6"/><text x="${xOf(openC[0].i) - 2}" y="${padT + 10}" font-size="9.5" fill="#9aa4b2">open now</text>` : '';
+
+  // Stats bar
+  let statsBar = '';
+  if (opts.stats) {
+    const st = ccStats(filtered);
+    const above = st.breakEven !== null && st.winRate >= st.breakEven;
+    const cell = (lbl, val, cls = '', title = '') => `<div class="stat ${cls}" title="${title}"><div class="lbl">${lbl}</div><div class="val" style="font-size:16px;">${val}</div></div>`;
+    statsBar = `<div class="stat-row" style="margin-top:8px;">
+      ${cell('Win rate', `${st.winRate.toFixed(1)}% <span class="muted" style="font-size:11px;">(${st.wins}W / ${st.losses}L)</span>`)}
+      ${cell('Break-even win rate', st.breakEven !== null ? `${st.breakEven.toFixed(1)}%` : '—', '', 'The win rate you need just to not lose money, given your average win and average loss')}
+      ${cell('Margin', st.breakEven !== null ? `${above ? '+' : ''}${(st.winRate - st.breakEven).toFixed(1)}%` : '—', above ? 'hi' : 'lo', 'How far your win rate is above (green) or below (red) break-even')}
+      ${cell('Avg win / avg loss', `+${moneyR(st.avgW)} / -${moneyR(st.avgL).replace('-', '')}`)}
+      ${cell('Wins to cover 1 loss', st.winsPerLoss ? st.winsPerLoss.toFixed(1) : '—', '', 'How many average wins it takes to earn back one average loss')}
+      ${dd ? cell('Biggest drop', `-${moneyR(dd.amount).replace('-', '')}`, 'lo', `From ${moneyR(dd.peak)} down to ${moneyR(dd.trough)}`) : ''}
+    </div>`;
+  }
+
+  const first = candles[0].open, last = candles[candles.length - 1].close;
+  const legend = [
+    pct > 0 && !isFiltered ? `<span style="color:#3fd67a;">- - -</span> daily target hit / <span style="color:#f0b429;">- - -</span> missed (${pct}% of start-of-day balance)` : '',
+    openC.length ? `<span style="color:#9aa4b2;">▭</span> open trades (where they stand now)` : '',
+  ].filter(Boolean).join(' · ');
+  // Remember where the user had scrolled, so live refreshes don't jump the view.
+  const prev = wrap.querySelector('.cc-scroll');
+  const prevLeft = prev ? prev.scrollLeft : null;
+  const wasAtEnd = !prev || prev.scrollLeft + prev.clientWidth >= prev.scrollWidth - 6;
+  wrap.innerHTML = `${filterBar}
+    <div style="display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+      <svg width="${axisW}" height="${h}" style="flex:none;border-right:1px solid var(--border);">${axis}</svg>
+      <div class="cc-scroll" style="overflow-x:auto;flex:1;"><svg width="${w}" height="${h}">${grid}${ddLayer}${targetLayer}${bars}${openLabel}</svg></div>
+    </div>
+    <div class="muted" style="font-size:11px;margin-top:4px;">${isFiltered ? 'P&amp;L of the filtered trades' : (opts.title || 'Balance')}: ${moneyR(first)} → <b class="${last >= first ? 'hi' : 'lo'}">${money(last)}</b> over ${candles.length} closed trade${candles.length === 1 ? '' : 's'}. Each candle = one trade (before → after). Hover for details${opts.onClick ? ', click to find the trade' : ''}; scroll sideways for older trades.${legend ? '<br>' + legend : ''}</div>
+    ${statsBar}`;
+  const sc = wrap.querySelector('.cc-scroll');
+  sc.scrollLeft = wasAtEnd ? sc.scrollWidth : prevLeft; // newest in view, unless the user scrolled back
+}
+// Jump from a candle to its row in Closed Trades.
+function focusBotTrade(id) {
+  document.getElementById('botClosedDetails').open = true;
+  const row = document.getElementById('trade-' + id);
+  if (!row) return;
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  row.style.transition = 'background 0.4s'; row.style.background = 'rgba(255,200,0,0.18)';
+  setTimeout(() => { row.style.background = ''; }, 2200);
+}
+
 function botTradeRow(t) {
   const statusPill = t.status === 'open' ? '<span class="pill grey">OPEN</span>'
     : t.status === 'WIN' ? '<span class="pill green">WIN</span>'
@@ -1546,8 +1762,8 @@ function botTradeRow(t) {
         : '<span class="muted">live price unavailable</span>')
     : `${t.profit>=0?'+':''}$${t.profit.toFixed(2)}`;
   return `
-    <tr>
-      <td>${t.city}</td>
+    <tr id="trade-${t.id}">
+      <td>${cityWithLinks(t.city, t.openedAt)}</td>
       <td>${tradeTypePill(t)}</td>
       <td><span class="pill ${t.side==='YES'?'green':'red'}">${t.side}</span></td>
       <td>${t.bracketLabel}</td>
@@ -1555,16 +1771,16 @@ function botTradeRow(t) {
       <td class="mono">${t.entryPriceCents}¢${t.cashoutPriceCents!=null ? ' → '+t.cashoutPriceCents+'¢' : ''}</td>
       <td class="mono">${pnlCell}</td>
       <td>${statusPill}</td>
-      <td style="font-size:11px;white-space:nowrap;">${fmtTs(t.openedAt)}</td>
+      ${tradeTimesCell(t)}
       <td>${t.status==='open' ? `<button class="btn secondary small" onclick="closeBotTrade('${t.id}')">Cash out now</button>` : ''}
           <button class="btn secondary small" onclick="deleteBotTrade('${t.id}')">Delete</button></td>
     </tr>`;
 }
 
-function renderBotTrades(trades) {
+function renderBotTrades(trades, startingBalance = 0, settings = {}) {
   const open = trades.filter(t => t.status === 'open');
   const closed = trades.filter(t => t.status !== 'open');
-  const head = `<thead><tr><th>City</th><th>Type</th><th>Side</th><th>Bracket</th><th>Stake</th><th>Entry→Exit</th><th>Live / P&amp;L</th><th>Status</th><th>Opened</th><th></th></tr></thead>`;
+  const head = `<thead><tr><th>City</th><th>Type</th><th>Side</th><th>Bracket</th><th>Stake</th><th>Entry→Exit</th><th>Live / P&amp;L</th><th>Status</th><th>Time (SAST · city)</th><th></th></tr></thead>`;
 
   document.getElementById('botOpenTradesWrap').innerHTML = open.length
     ? `<table>${head}<tbody>${open.map(botTradeRow).join('')}</tbody></table>`
@@ -1575,7 +1791,11 @@ function renderBotTrades(trades) {
     ? `<table>${head}<tbody>${closed.map(botTradeRow).join('')}</tbody></table>`
     : '<div class="empty-note">Nothing closed yet.</div>';
 
-  renderBotEquityChart(closed);
+  renderCandleChart('botChartWrap', closed, startingBalance, {
+    title: 'Balance', onClick: 'focusBotTrade', big: true,
+    stats: true, drawdown: true, filters: true, openTrades: open,
+    targetPct: settings.dailyTargetPct,
+  });
 }
 
 function downloadBotTradesCsv() {
@@ -1598,50 +1818,6 @@ function catmullRomToBezierPath(points) {
     d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
   }
   return d;
-}
-
-function renderBotEquityChart(closedTrades) {
-  const wrap = document.getElementById('botChartWrap');
-  if (closedTrades.length < 2) { wrap.innerHTML = '<div class="empty-note">Equity curve appears once a couple of trades have settled.</div>'; return; }
-  const ordered = [...closedTrades].sort((a,b) => new Date(a.settledAt) - new Date(b.settledAt));
-  let running = 0;
-  const vals = ordered.map(t => (running += t.profit));
-
-  const w = 760, h = 220, padL = 56, padR = 16, padT = 18, padB = 30;
-  const plotW = w - padL - padR, plotH = h - padT - padB;
-  const min = Math.min(0, ...vals), max = Math.max(0, ...vals);
-  const range = (max - min) || 1;
-  const x = i => padL + (vals.length === 1 ? 0 : (i / (vals.length - 1)) * plotW);
-  const y = v => padT + plotH - ((v - min) / range) * plotH;
-  const pts = vals.map((v,i) => [x(i), y(v)]);
-  const path = catmullRomToBezierPath(pts);
-  const last = vals[vals.length - 1];
-  const stroke = last >= 0 ? '#3fd67a' : '#ff5c5c';
-
-  // Y-axis: 4 evenly spaced ticks across the actual range, always including 0.
-  const yTicks = Array.from(new Set([min, min + range/2, max, 0].map(v => Math.round(v * 100) / 100))).sort((a,b) => a - b);
-  const yGrid = yTicks.map(v => `
-    <line x1="${padL}" y1="${y(v).toFixed(1)}" x2="${w-padR}" y2="${y(v).toFixed(1)}" stroke="var(--border)" stroke-width="${v===0?1.4:1}" stroke-dasharray="${v===0?'0':'4,3'}"/>
-    <text x="${padL-8}" y="${(y(v)+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">$${v.toFixed(0)}</text>`).join('');
-
-  // X-axis: date labels at first, middle, last point — enough to read the timeframe without crowding.
-  const idxs = vals.length <= 3 ? vals.map((_,i)=>i) : [0, Math.floor((vals.length-1)/2), vals.length-1];
-  const xLabels = idxs.map(i => {
-    const d = new Date(ordered[i].settledAt);
-    const label = isNaN(d) ? `#${i+1}` : d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
-    return `<text x="${x(i).toFixed(1)}" y="${h-8}" text-anchor="middle" font-size="10" fill="var(--muted)">${label}</text>`;
-  }).join('');
-
-  wrap.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:220px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;">
-      ${yGrid}
-      <path d="${path}" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-      ${pts.map(([px,py]) => `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.5" fill="${stroke}"/>`).join('')}
-      <text x="${padL}" y="12" font-size="10" fill="var(--muted)">Cumulative P&amp;L ($) — y axis</text>
-      ${xLabels}
-      <text x="${w-padR}" y="${h-8}" text-anchor="end" font-size="9" fill="var(--muted)" opacity="0.7">date settled — x axis</text>
-    </svg>
-    <div class="muted" style="font-size:11px;margin-top:4px;">Equity curve — cumulative settled P&amp;L across ${vals.length} closed trades, oldest (left) to newest (right).</div>`;
 }
 
 async function closeBotTrade(tradeId) {
@@ -1867,11 +2043,11 @@ function liveTradeRow(t) {
         ? `${t.currentPriceCents.toFixed(1)}¢ <span class="${t.unrealizedProfit >= 0 ? 'hi' : 'lo'}" style="font-size:11px;">(${t.unrealizedProfit >= 0 ? '+' : ''}$${t.unrealizedProfit.toFixed(2)})</span>`
         : '<span class="muted">live price unavailable</span>')
     : `${t.profit >= 0 ? '+' : ''}$${t.profit.toFixed(2)}`;
-  return `<tr><td>${liveEsc(t.city)}</td><td>${tradeTypePill(t)}</td>
+  return `<tr><td>${cityWithLinks(liveEsc(t.city), t.openedAt)}</td><td>${tradeTypePill(t)}</td>
     <td><span class="pill ${t.side === 'YES' ? 'green' : 'red'}">${liveEsc(t.side)}</span></td><td>${liveEsc(t.bracketLabel)}</td>
     <td class="mono">$${t.stake.toFixed(2)}</td>
     <td class="mono">${t.entryPriceCents}¢${t.paperEntryCents != null ? ` <span class="muted" style="font-size:10.5px;">(paper ${t.paperEntryCents}¢)</span>` : ''}</td>
-    <td class="mono">${pnlCell}</td><td>${statusPill}</td><td style="font-size:11px;white-space:nowrap;">${fmtTs(t.openedAt)}</td></tr>`;
+    <td class="mono">${pnlCell}</td><td>${statusPill}</td>${tradeTimesCell(t)}</tr>`;
 }
 function renderLiveStats(s) {
   const cls = s.settledProfit > 0 ? 'hi' : s.settledProfit < 0 ? 'lo' : '';
@@ -1883,50 +2059,6 @@ function renderLiveStats(s) {
     <div class="stat"><div class="lbl">Win rate</div><div class="val">${rate}</div></div>
     <div class="stat"><div class="lbl">Total staked</div><div class="val">$${s.totalStaked.toFixed(2)}</div></div>`;
 }
-function renderLiveEquityChart(closedTrades) {
-  const wrap = document.getElementById('liveChartWrap');
-  if (closedTrades.length < 2) { wrap.innerHTML = '<div class="empty-note">Equity curve appears once a couple of trades have settled.</div>'; return; }
-  const ordered = [...closedTrades].sort((a,b) => new Date(a.settledAt) - new Date(b.settledAt));
-  let running = 0;
-  const vals = ordered.map(t => (running += t.profit));
-
-  const w = 760, h = 220, padL = 56, padR = 16, padT = 18, padB = 30;
-  const plotW = w - padL - padR, plotH = h - padT - padB;
-  const min = Math.min(0, ...vals), max = Math.max(0, ...vals);
-  const range = (max - min) || 1;
-  const x = i => padL + (vals.length === 1 ? 0 : (i / (vals.length - 1)) * plotW);
-  const y = v => padT + plotH - ((v - min) / range) * plotH;
-  const pts = vals.map((v,i) => [x(i), y(v)]);
-  const path = catmullRomToBezierPath(pts);
-  const last = vals[vals.length - 1];
-  const stroke = last >= 0 ? '#3fd67a' : '#ff5c5c';
-
-  // Y-axis: 4 evenly spaced ticks across the actual range, always including 0.
-  const yTicks = Array.from(new Set([min, min + range/2, max, 0].map(v => Math.round(v * 100) / 100))).sort((a,b) => a - b);
-  const yGrid = yTicks.map(v => `
-    <line x1="${padL}" y1="${y(v).toFixed(1)}" x2="${w-padR}" y2="${y(v).toFixed(1)}" stroke="var(--border)" stroke-width="${v===0?1.4:1}" stroke-dasharray="${v===0?'0':'4,3'}"/>
-    <text x="${padL-8}" y="${(y(v)+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">$${v.toFixed(0)}</text>`).join('');
-
-  // X-axis: date labels at first, middle, last point — enough to read the timeframe without crowding.
-  const idxs = vals.length <= 3 ? vals.map((_,i)=>i) : [0, Math.floor((vals.length-1)/2), vals.length-1];
-  const xLabels = idxs.map(i => {
-    const d = new Date(ordered[i].settledAt);
-    const label = isNaN(d) ? `#${i+1}` : d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
-    return `<text x="${x(i).toFixed(1)}" y="${h-8}" text-anchor="middle" font-size="10" fill="var(--muted)">${label}</text>`;
-  }).join('');
-
-  wrap.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:220px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;">
-      ${yGrid}
-      <path d="${path}" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-      ${pts.map(([px,py]) => `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.5" fill="${stroke}"/>`).join('')}
-      <text x="${padL}" y="12" font-size="10" fill="var(--muted)">Cumulative P&amp;L ($) — y axis</text>
-      ${xLabels}
-      <text x="${w-padR}" y="${h-8}" text-anchor="end" font-size="9" fill="var(--muted)" opacity="0.7">date settled — x axis</text>
-    </svg>
-    <div class="muted" style="font-size:11px;margin-top:4px;">Equity curve — cumulative settled P&amp;L across ${vals.length} closed trades, oldest (left) to newest (right).</div>`;
-}
-
 async function liveRefreshTrades() {
   if (!liveKey()) return;
   const v = liveView();
@@ -1942,11 +2074,13 @@ async function liveRefreshTrades() {
     renderLiveStats(summary);
     renderLiveTarget();
     const open = trades.filter(t => t.status === 'open'), closed = trades.filter(t => t.status !== 'open');
-    const head = '<thead><tr><th>City</th><th>Type</th><th>Side</th><th>Bracket</th><th>Stake</th><th>Entry</th><th>Live / P&amp;L</th><th>Status</th><th>Opened</th></tr></thead>';
+    const head = '<thead><tr><th>City</th><th>Type</th><th>Side</th><th>Bracket</th><th>Stake</th><th>Entry</th><th>Live / P&amp;L</th><th>Status</th><th>Time (SAST · city)</th></tr></thead>';
     document.getElementById('liveOpenWrap').innerHTML = open.length ? `<table>${head}<tbody>${open.map(liveTradeRow).join('')}</tbody></table>` : '<div class="empty-note">No open trades.</div>';
     document.getElementById('liveClosedCount').textContent = `(${closed.length})`;
     document.getElementById('liveClosedWrap').innerHTML = closed.length ? `<table>${head}<tbody>${closed.map(liveTradeRow).join('')}</tbody></table>` : '<div class="empty-note">Nothing closed yet.</div>';
-    renderLiveEquityChart(closed);
+    renderCandleChart('liveChartWrap', closed, 0, {
+      title: 'Profit', big: true, stats: true, drawdown: true, filters: true, openTrades: open,
+    });
   } catch (e) { document.getElementById('liveStatRow').innerHTML = `<div class="empty-note">Could not load trades: ${liveEsc(e.message)}</div>`; }
 }
 function liveBuildCsv(trades) {

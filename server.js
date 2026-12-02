@@ -3264,6 +3264,16 @@ const CITY_INFO = {
   'Lagos':        { station: 'DNMM', tz: 'Africa/Lagos',        group: 'other' },
   'Wellington':   { station: 'NZWN', tz: 'Pacific/Auckland',    group: 'other' },
 };
+// Weather links for a station: Wunderground history (what Polymarket resolves
+// on — the page adds /date/YYYY-M-D) and, for US stations, weather.gov.
+function botCityWeatherLinks(station) {
+  const meta = station && STATION_META[station];
+  if (!meta) return { wuUrl: null, nwsUrl: null };
+  return {
+    wuUrl: `https://www.wunderground.com/history/daily/${meta.cc}/${meta.city}/${station}`,
+    nwsUrl: meta.cc === 'us' ? `https://forecast.weather.gov/MapClick.php?lat=${meta.lat}&lon=${meta.lon}` : null,
+  };
+}
 const CITY_GROUP_LABELS = { asia: 'Asia', europe: 'Europe & Middle East', americas: 'Americas', other: 'Other' };
 
 // Bracket label -> { min, max } (handles "72-73°F", "11°C", "14°C or higher", "6°C or below", "-2°C").
@@ -3578,7 +3588,10 @@ async function runBotTick() {
 // ── BOT ROUTES ────────────────────────────────────────────────────────────
 app.get('/api/bot/cities', (req, res) => {
   const stationEdgeCities = new Set(Object.values(STATIONEDGE_STATIONS).map(m => m.city));
-  const cities = Object.keys(CITY_SLUGS).sort().map(city => ({ city, stationEdge: stationEdgeCities.has(city), group: (CITY_INFO[city] || {}).group || 'other' }));
+  const cities = Object.keys(CITY_SLUGS).sort().map(city => {
+    const info = CITY_INFO[city] || {};
+    return { city, stationEdge: stationEdgeCities.has(city), group: info.group || 'other', tz: info.tz || null, station: info.station || null, ...botCityWeatherLinks(info.station) };
+  });
   res.json({ cities, groups: CITY_GROUP_LABELS });
 });
 

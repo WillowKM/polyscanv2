@@ -2489,6 +2489,27 @@
       },
       "trades": [
         {
+          "id": "1796188343205-xhftt",
+          "accountId": "acc_1796122315603_zqdjo",
+          "city": "Helsinki",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "8°C",
+          "stake": 250,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T05:12:23.205Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796181432101-t3bhw",
           "accountId": "acc_1796122315603_zqdjo",
           "city": "Jeddah",

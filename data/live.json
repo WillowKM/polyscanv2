@@ -1,0 +1,18 @@
+{
+  "settings": {
+    "enabled": true,
+    "sourceAccountId": "acc_1795470147659_k4md5",
+    "cities": [],
+    "sides": [
+      "YES",
+      "NO"
+    ],
+    "stakePerOrderUSD": 2,
+    "dailySpendLimitUSD": 10,
+    "minEntryPriceCents": 85,
+    "maxEntryPriceCents": 95,
+    "maxPriceMoveCents": 3,
+    "maxTradeAgeMinutes": 15
+  },
+  "trades": []
+}

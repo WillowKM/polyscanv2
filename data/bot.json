@@ -2732,6 +2732,27 @@
       },
       "trades": [
         {
+          "id": "1796235814578-io6fv",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Seattle",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "50-51°F",
+          "stake": 250,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T18:23:34.578Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796169729682-57uht",
           "accountId": "acc_1796123051430_91g5k",
           "city": "Los Angeles",

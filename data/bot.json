@@ -2467,6 +2467,27 @@
       },
       "trades": [
         {
+          "id": "1796181432101-t3bhw",
+          "accountId": "acc_1796122315603_zqdjo",
+          "city": "Jeddah",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "31°C or higher",
+          "stake": 250,
+          "entryPriceCents": 89,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T03:17:12.101Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796169728873-w2dfl",
           "accountId": "acc_1796122315603_zqdjo",
           "city": "Munich",

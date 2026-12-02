@@ -86,6 +86,27 @@
       },
       "trades": [
         {
+          "id": "1796249898414-i4yun",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Panama City",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "31°C",
+          "stake": 1000,
+          "entryPriceCents": 84,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T22:18:18.414Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796239096960-xopvx",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Dallas",
@@ -2598,14 +2619,15 @@
           "bracketLabel": "8°C",
           "stake": 250,
           "entryPriceCents": 91,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-02T05:12:23.205Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-02T22:18:18.880Z",
+          "profit": 24.7253,
+          "autoResolved": true
         },
         {
           "id": "1796219598233-4pyr9",

@@ -218,6 +218,9 @@ tr:hover td { background:rgba(255,255,255,0.02); }
 
   <div class="stat-row" id="botStatRow"></div>
 
+  <!-- QUEUE: cities picked from the scanner, traded first when a slot frees up -->
+  <div id="botQueueBox" style="margin-top:12px;font-size:12px;"></div>
+
   <!-- DAILY TARGET for this paper account: portfolio comes from the account itself -->
   <div style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:8px;">
     <h2 style="margin-bottom:8px;">Daily Target <span class="note">— resets each SAST day. Portfolio = this account's equity at the start of today.</span></h2>
@@ -1124,7 +1127,7 @@ function renderScanner(polyData, wxData) {
       </tr>` : '';
 
     return `<tr class="${rowClass}" style="cursor:pointer;" onclick="document.getElementById('${detailId}').style.display = document.getElementById('${detailId}').style.display==='none'?'table-row':'none'">
-      <td class="city-cell">${r.city.name}${OPEN_TRADE_CITIES.has(r.city.name) ? ' <span class="pill green" style="font-size:9px;">● ACTIVE TRADE</span>' : ''}<div class="local-time">${localTime(r.city.tz)} local <span class="pill ${pw.cls}" style="font-size:8.5px;padding:1px 5px;">${pw.label}</span></div></td>
+      <td class="city-cell">${r.city.name}${OPEN_TRADE_CITIES.has(r.city.name) ? ' <span class="pill green" style="font-size:9px;">● ACTIVE TRADE</span>' : ''}${BOT_QUEUE.includes(r.city.name) ? ' <span class="pill orange" style="font-size:9px;">QUEUED</span>' : ` <button class="btn secondary small" style="padding:2px 6px;font-size:9.5px;" title="Trade this city next on the open paper account, if the price is still in range" onclick="event.stopPropagation();queueCity('${r.city.name}')">+ Queue</button>`}<div class="local-time">${localTime(r.city.tz)} local <span class="pill ${pw.cls}" style="font-size:8.5px;padding:1px 5px;">${pw.label}</span></div></td>
       <td>${stabPill}</td>
       <td>${patternPill}</td>
       <td>${sourcePill}</td>
@@ -1300,6 +1303,8 @@ async function refreshBotAccount(full = true) {
   const acc = await fetch(`/api/bot/accounts/${BOT_CURRENT_ACCOUNT_ID}`).then(r => r.json());
   if (acc.error) return;
   renderBotStats(acc);
+  BOT_QUEUE = (acc.queue || []).map(e => e.city);
+  renderBotQueue();
   if (full) {
     document.getElementById('botTargetPct').value      = acc.settings.dailyTargetPct ?? '';
     document.getElementById('botTargetExposure').value = acc.settings.dailyExposureCap ?? '';
@@ -1370,6 +1375,37 @@ async function saveBotTarget() {
   }).then(r => r.json()).catch(e => ({ error: e.message }));
   msg.textContent = r.error ? 'Not saved: ' + r.error : 'Saved.';
   if (!r.error) refreshBotAccount(false);
+}
+
+// ── QUEUE ────────────────────────────────────────────────────────────────
+let BOT_QUEUE = [];
+function renderBotQueue() {
+  const el = document.getElementById('botQueueBox');
+  if (!el) return;
+  const name = (document.getElementById('botAccountSelect')?.selectedOptions[0]?.text) || 'this account';
+  el.innerHTML = BOT_QUEUE.length
+    ? `<b>Queue</b> <span class="muted">— traded first when a slot frees up, if the price is still in range. Clears at midnight SAST.</span><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">${
+        BOT_QUEUE.map((c, i) => `<span class="pill orange">${i + 1}. ${c} <a href="#" style="color:inherit;margin-left:4px;" title="Remove from queue" onclick="event.preventDefault();unqueueCity('${c}')">✕</a></span>`).join('')}</div>`
+    : `<span class="muted">Queue is empty. Use <b>+ Queue</b> in the Opportunity Scanner to pick the next city for ${name}.</span>`;
+}
+async function queueCity(city) {
+  if (!BOT_CURRENT_ACCOUNT_ID) return alert('Open a paper account in the Nyamcoder section first, then queue a city for it.');
+  const r = await fetch(`/api/bot/accounts/${BOT_CURRENT_ACCOUNT_ID}/queue`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ city }),
+  }).then(r => r.json()).catch(e => ({ error: e.message }));
+  if (r.error) return alert('Could not queue: ' + r.error);
+  BOT_QUEUE = r.queue.map(e => e.city);
+  renderBotQueue();
+  loadScanner();
+}
+async function unqueueCity(city) {
+  if (!BOT_CURRENT_ACCOUNT_ID) return;
+  const r = await fetch(`/api/bot/accounts/${BOT_CURRENT_ACCOUNT_ID}/queue/${encodeURIComponent(city)}`, { method: 'DELETE' })
+    .then(r => r.json()).catch(e => ({ error: e.message }));
+  if (r.error) return alert('Could not remove: ' + r.error);
+  BOT_QUEUE = r.queue.map(e => e.city);
+  renderBotQueue();
+  if (document.getElementById('scannerPanel').style.display !== 'none') loadScanner();
 }
 
 // ── OPPORTUNITY SCANNER toggle (header button) ───────────────────────────

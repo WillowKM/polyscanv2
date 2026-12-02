@@ -3353,10 +3353,15 @@ async function botCityWeather(city) {
   } catch (e) { return null; }
 }
 
-async function botScanCandidates(settings) {
+// queuedCities: cities picked from the scanner's Queue button. They're scanned
+// first (in queue order) and are allowed even if not ticked in the account's
+// city list; every other input (prices, position, limits) still applies.
+async function botScanCandidates(settings, queuedCities = []) {
   const cityFilter = (settings.cities && settings.cities.length) ? new Set(settings.cities) : null;
   const allCityNames = Object.keys(CITY_SLUGS);
-  const cityNames = cityFilter ? allCityNames.filter(c => cityFilter.has(c)) : allCityNames;
+  const queued = queuedCities.filter(c => CITY_SLUGS[c]);
+  const regular = (cityFilter ? allCityNames.filter(c => cityFilter.has(c)) : allCityNames).filter(c => !queued.includes(c));
+  const cityNames = [...queued, ...regular];
   const needWeather = !!(settings.skipUnstable || settings.avoidPredicted);
 
   const markets = settings.marketType === 'both' ? ['high', 'low'] : [settings.marketType === 'low' ? 'low' : 'high'];
@@ -3423,6 +3428,15 @@ function sastDateKey(iso) {
   return d.toISOString().slice(0, 10); // YYYY-MM-DD in SAST
 }
 
+// Queue: [{ city, day }] — day is the SAST date it was queued; entries from
+// earlier days are dropped, so a queue never carries over to the next day.
+function botActiveQueue(acc, todayKey = sastDateKey()) {
+  const q = Array.isArray(acc.queue) ? acc.queue : [];
+  const active = q.filter(e => e && e.city && e.day === todayKey);
+  if (active.length !== q.length) acc.queue = active;
+  return active;
+}
+
 // New entries today (SAST), not counting automatic scalp re-buys.
 function botTodaysEntries(acc, todayKey) {
   return acc.trades.filter(t => !t.scalpChainId && t.openedAt && sastDateKey(t.openedAt) === todayKey);
@@ -3439,7 +3453,8 @@ async function processAccountEntries(accountId, acc) {
   if (slotsLeft <= 0 || cashLeft < 1) return;
   if (maxPerDay > 0 && todayCount >= maxPerDay) return;
 
-  const candidates = await botScanCandidates(settings);
+  const queuedCities = botActiveQueue(acc, todayKey).map(e => e.city);
+  const candidates = await botScanCandidates(settings, queuedCities);
   for (const cand of candidates) {
     if (slotsLeft <= 0 || cashLeft < 1) break;
     if (maxPerDay > 0 && todayCount >= maxPerDay) break;
@@ -3457,6 +3472,8 @@ async function processAccountEntries(accountId, acc) {
       openedAt: new Date().toISOString(), settledAt: null, profit: 0,
     });
     slotsLeft--; cashLeft -= stake; todayCount++;
+    // A queued city is done once it gets its trade.
+    if (queuedCities.includes(cand.city)) acc.queue = (acc.queue || []).filter(e => e.city !== cand.city);
   }
 }
 
@@ -3597,7 +3614,33 @@ app.get('/api/bot/accounts/:id', async (req, res) => {
       const unrealizedProfit = parseFloat((shares * (currentSideCents / 100) - t.stake).toFixed(4));
       return { ...t, currentPriceCents: currentSideCents, unrealizedProfit };
     }));
-    res.json({ id: acc.id, name: acc.name, settings: acc.settings, trades, ...botAccountBalance(acc) });
+    res.json({ id: acc.id, name: acc.name, settings: acc.settings, trades, queue: botActiveQueue(acc), ...botAccountBalance(acc) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// Queue a city (from the scanner) for this account's next free slot today.
+app.post('/api/bot/accounts/:id/queue', async (req, res) => {
+  try {
+    const bot = await loadBot();
+    const acc = bot.accounts[req.params.id];
+    if (!acc) return res.status(404).json({ error: 'account not found' });
+    const city = String((req.body && req.body.city) || '');
+    if (!CITY_SLUGS[city]) return res.status(400).json({ error: 'unknown city' });
+    const q = botActiveQueue(acc);
+    if (!q.some(e => e.city === city)) q.push({ city, day: sastDateKey(), addedAt: new Date().toISOString() });
+    acc.queue = q;
+    await saveBot(bot);
+    res.json({ queue: acc.queue });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.delete('/api/bot/accounts/:id/queue/:city', async (req, res) => {
+  try {
+    const bot = await loadBot();
+    const acc = bot.accounts[req.params.id];
+    if (!acc) return res.status(404).json({ error: 'account not found' });
+    acc.queue = botActiveQueue(acc).filter(e => e.city !== req.params.city);
+    await saveBot(bot);
+    res.json({ queue: acc.queue });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 

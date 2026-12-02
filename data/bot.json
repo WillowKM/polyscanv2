@@ -2353,8 +2353,8 @@
         "tradeSides": [
           "NO"
         ],
-        "noBuyMinCents": 85,
-        "noBuyMaxCents": 95,
+        "noBuyMinCents": 82,
+        "noBuyMaxCents": 92,
         "yesBuyMinCents": 90,
         "yesBuyMaxCents": 99,
         "bracketPosition": "outside",

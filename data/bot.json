@@ -2982,7 +2982,7 @@
         "bracketPosition": "any",
         "avoidPredicted": true,
         "skipUnstable": true,
-        "onePerCityPerDay": true,
+        "onePerCityPerDay": false,
         "maxTradesPerDay": 0,
         "requireDoubleBracket": false,
         "minTradeAmount": 50,

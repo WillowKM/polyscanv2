@@ -2564,6 +2564,27 @@
       },
       "trades": [
         {
+          "id": "1796219598233-4pyr9",
+          "accountId": "acc_1796122315603_zqdjo",
+          "city": "Istanbul",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "7°C",
+          "stake": 250,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T13:53:18.233Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796188343205-xhftt",
           "accountId": "acc_1796122315603_zqdjo",
           "city": "Helsinki",
@@ -2649,7 +2670,8 @@
           "profit": 30.8989,
           "autoResolved": true
         }
-      ]
+      ],
+      "queue": []
     },
     "acc_1796123051430_91g5k": {
       "id": "acc_1796123051430_91g5k",
@@ -2707,6 +2729,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796219598427-o462d",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Sao Paulo",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "31°C",
+          "stake": 250,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T13:53:18.427Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796169729682-57uht",
           "accountId": "acc_1796123051430_91g5k",
@@ -2902,7 +2945,8 @@
           "profit": 40.6977,
           "autoResolved": true
         }
-      ]
+      ],
+      "queue": []
     },
     "acc_1796134684990_6jtaj": {
       "id": "acc_1796134684990_6jtaj",

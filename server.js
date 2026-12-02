@@ -205,10 +205,12 @@ function polyDateSlug(daysAhead = 0) {
 
 // Build the Polymarket event slug for a city, optionally N days ahead of today
 // e.g. "highest-temperature-in-chicago-on-june-19-2026"
-function buildEventSlug(cityName, daysAhead = 0) {
+// market: 'high' (Highest temperature) or 'low' (Lowest temperature)
+function buildEventSlug(cityName, daysAhead = 0, market = 'high') {
   const citySlug = CITY_SLUGS[cityName];
   if (!citySlug) return null;
-  return `highest-temperature-in-${citySlug}-on-${polyDateSlug(daysAhead)}`;
+  const kind = market === 'low' ? 'lowest' : 'highest';
+  return `${kind}-temperature-in-${citySlug}-on-${polyDateSlug(daysAhead)}`;
 }
 
 // Build the specific market slug when a bet temperature is known
@@ -508,13 +510,13 @@ function maybeSettleBet(bet, prob) {
 
 // ── Polymarket Gamma API ────────────────────────────────────────────────────
 // Fetches all outcome probabilities for a city's today event
-async function fetchPolymarketEvent(cityName) {
-  const cacheKey = cityName;
+async function fetchPolymarketEvent(cityName, market = 'high') {
+  const cacheKey = market === 'low' ? `${cityName}::low` : cityName;
   if (POLY_CACHE[cacheKey] && (Date.now() - POLY_CACHE[cacheKey].ts) < POLY_CACHE_TTL) {
     return POLY_CACHE[cacheKey].data;
   }
 
-  const eventSlug = buildEventSlug(cityName);
+  const eventSlug = buildEventSlug(cityName, 0, market);
   if (!eventSlug) return null;
 
   try {
@@ -2905,12 +2907,12 @@ app.get('/api/stationedge/stations', async (req,res) => {
 // on. This fetches an arbitrary days-ahead event under its OWN cache key, so
 // it can never collide with or slow down the existing same-day engine.
 const POLY_ADVANCE_CACHE = {};
-async function fetchPolymarketEventForDate(cityName, daysAhead) {
-  const cacheKey = `${cityName}::${daysAhead}`;
+async function fetchPolymarketEventForDate(cityName, daysAhead, market = 'high') {
+  const cacheKey = `${cityName}::${daysAhead}${market === 'low' ? '::low' : ''}`;
   if (POLY_ADVANCE_CACHE[cacheKey] && (Date.now() - POLY_ADVANCE_CACHE[cacheKey].ts) < POLY_CACHE_TTL) {
     return POLY_ADVANCE_CACHE[cacheKey].data;
   }
-  const eventSlug = buildEventSlug(cityName, daysAhead);
+  const eventSlug = buildEventSlug(cityName, daysAhead, market);
   if (!eventSlug) return null;
   try {
     const url = `https://gamma-api.polymarket.com/events?slug=${eventSlug}`;
@@ -3198,7 +3200,7 @@ function botAccountBalance(acc) {
 
 // ── INPUTS-ONLY ENGINE ────────────────────────────────────────────────────
 // No strategies: the account's inputs alone decide what gets traded.
-//   marketType        'high' (Highest temperature markets; 'low' comes later)
+//   marketType        'high' | 'low' | 'both' (Highest / Lowest temperature markets)
 //   tradeSides        ['NO'] / ['YES'] / both — each side has its own price range
 //   bracketPosition   'any' | 'outside' | 'lower' | 'higher' — compared with the
 //                     2 favourite brackets (the 2 highest probabilities)
@@ -3310,9 +3312,10 @@ function botBracketHoldsForecast(label, forecast) {
 }
 
 // Pure: builds the candidate list for one city from its outcomes + inputs.
-function botCityCandidates(city, outcomes, settings, wx) {
+function botCityCandidates(city, outcomes, settings, wx, market = 'high') {
   const sides = Array.isArray(settings.tradeSides) && settings.tradeSides.length ? settings.tradeSides : ['NO'];
-  const forecast = wx && wx.stability ? Number(wx.stability.forecastHigh) : NaN;
+  // Only a forecast HIGH exists today, so "avoid predicted" only applies on High temp markets.
+  const forecast = (market === 'high' && wx && wx.stability) ? Number(wx.stability.forecastHigh) : NaN;
   const out = [];
   if (settings.requireDoubleBracket) {
     const mids = outcomes.filter(o => Number.isFinite(o.prob) && o.prob >= 20 && o.prob <= 50).length;
@@ -3324,7 +3327,7 @@ function botCityCandidates(city, outcomes, settings, wx) {
       const c = x.outcome.prob;
       return (settings.yesBuyMinCents == null || c >= settings.yesBuyMinCents) && (settings.yesBuyMaxCents == null || c <= settings.yesBuyMaxCents);
     }).sort((a, b) => b.outcome.prob - a.outcome.prob)
-      .forEach(x => out.push({ city, code: null, side: 'YES', bracket: x.outcome.bracket, priceCents: x.outcome.prob, volume: x.outcome.volume, outcome: x.outcome, position: x.position }));
+      .forEach(x => out.push({ city, code: null, market, side: 'YES', bracket: x.outcome.bracket, priceCents: x.outcome.prob, volume: x.outcome.volume, outcome: x.outcome, position: x.position }));
   }
   if (sides.includes('NO')) {
     tagged.filter(x => {
@@ -3332,7 +3335,7 @@ function botCityCandidates(city, outcomes, settings, wx) {
       if (settings.avoidPredicted && botBracketHoldsForecast(x.outcome.bracket, forecast)) return false;
       return (settings.noBuyMinCents == null || c >= settings.noBuyMinCents) && (settings.noBuyMaxCents == null || c <= settings.noBuyMaxCents);
     }).sort((a, b) => a.outcome.prob - b.outcome.prob) // highest No price first — same order as the old strategy 3
-      .forEach(x => out.push({ city, code: null, side: 'NO', bracket: x.outcome.bracket, priceCents: 100 - x.outcome.prob, volume: x.outcome.volume, outcome: x.outcome, position: x.position }));
+      .forEach(x => out.push({ city, code: null, market, side: 'NO', bracket: x.outcome.bracket, priceCents: 100 - x.outcome.prob, volume: x.outcome.volume, outcome: x.outcome, position: x.position }));
   }
   return out;
 }
@@ -3356,13 +3359,16 @@ async function botScanCandidates(settings) {
   const cityNames = cityFilter ? allCityNames.filter(c => cityFilter.has(c)) : allCityNames;
   const needWeather = !!(settings.skipUnstable || settings.avoidPredicted);
 
+  const markets = settings.marketType === 'both' ? ['high', 'low'] : [settings.marketType === 'low' ? 'low' : 'high'];
   let candidates = [];
   for (const city of cityNames) {
-    const poly = await fetchPolymarketEvent(city);
-    if (!poly || !poly.outcomes || !poly.outcomes.length) continue;
     const wx = needWeather ? await botCityWeather(city) : null;
     if (settings.skipUnstable && wx && wx.stability && wx.stability.score === 'red') continue;
-    candidates.push(...botCityCandidates(city, poly.outcomes, settings, wx));
+    for (const market of markets) {
+      const poly = await fetchPolymarketEvent(city, market); // null when that city has no market of this kind today
+      if (!poly || !poly.outcomes || !poly.outcomes.length) continue;
+      candidates.push(...botCityCandidates(city, poly.outcomes, settings, wx, market));
+    }
   }
 
   // Liquidity: real CLOB spread when we can get it, volume as the fallback
@@ -3404,7 +3410,8 @@ function botMigrateSettings(s) {
 }
 
 function findOpenDuplicate(acc, cand) {
-  return acc.trades.find(t => t.status === 'open' && t.city === cand.city && t.bracketLabel === cand.bracket && t.side === cand.side);
+  const m = cand.market || 'high';
+  return acc.trades.find(t => t.status === 'open' && t.city === cand.city && t.bracketLabel === cand.bracket && t.side === cand.side && (t.market || 'high') === m);
 }
 
 // SAST = UTC+2, no DST — shifting the timestamp forward 2 hours before
@@ -3443,7 +3450,7 @@ async function processAccountEntries(accountId, acc) {
     acc.trades.unshift({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       accountId, city: cand.city, code: cand.code, strategy: null, side: cand.side,
-      market: settings.marketType || 'high', position: cand.position || null,
+      market: cand.market || 'high', position: cand.position || null,
       bracketLabel: cand.bracket, stake: parseFloat(stake.toFixed(2)), entryPriceCents: cand.priceCents,
       status: 'open', cashoutPriceCents: null, scalpChainId: null,
       qualifies: null, edgePct: null,
@@ -4298,7 +4305,8 @@ function tradeEventDaysAhead(refISO, now = new Date()) {
 }
 async function fetchEventForTrade(trade, refISO) {
   const d = tradeEventDaysAhead(refISO || trade.openedAt);
-  return d === 0 ? fetchPolymarketEvent(trade.city) : fetchPolymarketEventForDate(trade.city, d);
+  const market = trade.market === 'low' ? 'low' : 'high';
+  return d === 0 ? fetchPolymarketEvent(trade.city, market) : fetchPolymarketEventForDate(trade.city, d, market);
 }
 
 async function liveSettleTick() {

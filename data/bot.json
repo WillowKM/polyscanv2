@@ -1235,6 +1235,27 @@
       },
       "trades": [
         {
+          "id": "1796185620530-6j18m",
+          "accountId": "acc_1795703250916_bswoe",
+          "city": "Panama City",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "lower",
+          "bracketLabel": "30°C",
+          "stake": 12.3,
+          "entryPriceCents": 81,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-02T04:27:00.530Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796169727458-ffjpd",
           "accountId": "acc_1795703250916_bswoe",
           "city": "Shenzhen",

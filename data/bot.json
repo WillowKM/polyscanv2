@@ -3318,14 +3318,15 @@
           "bracketLabel": "60-61°F",
           "stake": 250,
           "entryPriceCents": 89,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-03T00:03:24.935Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-03T22:58:47.670Z",
+          "profit": 30.8989,
+          "autoResolved": true
         },
         {
           "id": "1796256204936-motvs",

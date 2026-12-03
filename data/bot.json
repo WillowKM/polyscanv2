@@ -2616,6 +2616,27 @@
       },
       "trades": [
         {
+          "id": "1796257098406-cn5bv",
+          "accountId": "acc_1796121842665_go14l",
+          "city": "Busan",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "21°C",
+          "stake": 250,
+          "entryPriceCents": 82,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-03T00:18:18.406Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796256204615-br5d0",
           "accountId": "acc_1796121842665_go14l",
           "city": "Tokyo",

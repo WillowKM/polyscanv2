@@ -3497,6 +3497,27 @@
       },
       "trades": [
         {
+          "id": "1796264304028-fb77t",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Chicago",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "56-57°F",
+          "stake": 50,
+          "entryPriceCents": 70,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-03T02:18:24.028Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796258003933-s1hfz",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Munich",

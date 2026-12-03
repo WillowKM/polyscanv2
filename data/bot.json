@@ -1412,6 +1412,27 @@
       },
       "trades": [
         {
+          "id": "1796299723665-elc6u",
+          "accountId": "acc_1795703250916_bswoe",
+          "city": "Panama City",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "32°C",
+          "stake": 10.22,
+          "entryPriceCents": 82,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-03T12:08:43.665Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796282299304-vzb6b",
           "accountId": "acc_1795703250916_bswoe",
           "city": "Paris",

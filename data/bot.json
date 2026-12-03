@@ -86,6 +86,27 @@
       },
       "trades": [
         {
+          "id": "1796306324894-85if5",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Cape Town",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "23°C",
+          "stake": 1000,
+          "entryPriceCents": 90,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-03T13:58:44.895Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796301223718-1mbyd",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Miami",

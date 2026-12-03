@@ -1390,6 +1390,27 @@
       },
       "trades": [
         {
+          "id": "1796282299304-vzb6b",
+          "accountId": "acc_1795703250916_bswoe",
+          "city": "Paris",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "12°C",
+          "stake": 80,
+          "entryPriceCents": 87,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-03T07:18:19.304Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796256204315-93p88",
           "accountId": "acc_1795703250916_bswoe",
           "city": "Warsaw",

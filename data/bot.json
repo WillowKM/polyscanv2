@@ -2704,8 +2704,8 @@
         "tradeSides": [
           "NO"
         ],
-        "noBuyMinCents": 82,
-        "noBuyMaxCents": 92,
+        "noBuyMinCents": 80,
+        "noBuyMaxCents": 90,
         "yesBuyMinCents": 90,
         "yesBuyMaxCents": 99,
         "bracketPosition": "outside",

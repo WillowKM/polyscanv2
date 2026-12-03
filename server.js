@@ -7,10 +7,11 @@ const fs = require('fs');
 const app = express();
 app.use(cors());
 app.use(express.json());
-// Calculator is now the homepage. The old TV-rotation scanner still exists
-// at /index.html if ever needed, but isn't the default landing page anymore.
+// The Nyamcoder terminal (chart-first) is the homepage. The previous page
+// stays at /calculator.html as a backup, and the old TV-rotation scanner at
+// /index.html.
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'calculator.html'));
+  res.sendFile(path.join(__dirname, 'public', 'terminal.html'));
 });
 app.use(express.static(path.join(__dirname, 'public')));
 

@@ -4478,22 +4478,37 @@
       "settings": {
         "engine": "inputs",
         "marketType": "high",
-        "cities": [],
+        "cities": [
+          "Atlanta",
+          "Beijing",
+          "Dallas",
+          "Guangzhou",
+          "Hong Kong",
+          "Jeddah",
+          "Kuala Lumpur",
+          "Moscow",
+          "Paris",
+          "Seoul",
+          "Shanghai",
+          "Shenzhen",
+          "Tel Aviv",
+          "Toronto"
+        ],
         "tradeSides": [
           "NO"
         ],
-        "noBuyMinCents": 90,
-        "noBuyMaxCents": 97,
+        "noBuyMinCents": 82,
+        "noBuyMaxCents": 92,
         "yesBuyMinCents": 90,
         "yesBuyMaxCents": 99,
         "bracketPosition": "any",
-        "avoidPredicted": false,
-        "skipUnstable": false,
-        "onePerCityPerDay": false,
+        "avoidPredicted": true,
+        "skipUnstable": true,
+        "onePerCityPerDay": true,
         "maxTradesPerDay": 0,
-        "requireDoubleBracket": false,
-        "minTradeAmount": 5,
-        "maxOpenOrders": 10,
+        "requireDoubleBracket": true,
+        "minTradeAmount": 100,
+        "maxOpenOrders": 7,
         "maxSpreadCents": 3,
         "minVolumeFallback": 500,
         "exitMode": "hold",
@@ -4505,7 +4520,7 @@
         "stopLossEnabled": false,
         "stopLossUnit": "cents",
         "stopLossValue": 10,
-        "autoTradeEnabled": false
+        "autoTradeEnabled": true
       },
       "trades": []
     }

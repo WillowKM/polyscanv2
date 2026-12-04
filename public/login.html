@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in — Nyamcoder</title>
+<style>
+:root{--bg:#0B0E14;--bg2:#111622;--bg3:#171D2B;--bg4:#1E2536;--border:#232B3D;--border2:#2E3850;--text:#E6EAF2;--muted:#8A94A6;--dim:#5D687D;
+ --accent:#3B82F6;--green:#16C784;--red:#EA3943;--red-bg:rgba(234,57,67,.10);--red-border:rgba(234,57,67,.35);--amber:#F5A524;--amber-bg:rgba(245,165,36,.10);--amber-border:rgba(245,165,36,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font:13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+.muted{color:var(--muted)}.dim{color:var(--dim)}
+.ico{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.auth-wrap{min-height:100dvh;display:grid;place-items:center;padding:24px;background:
+ radial-gradient(1200px 600px at 80% -10%,rgba(59,130,246,.18),transparent 60%),
+ radial-gradient(900px 500px at -10% 110%,rgba(22,199,132,.10),transparent 60%),var(--bg)}
+.auth-card{width:100%;max-width:400px;background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.logo{font-weight:800;letter-spacing:1.4px;font-size:20px;margin-bottom:4px}.logo b{color:var(--accent)}
+h1{font-size:18px;margin:18px 0 4px}
+p.sub{color:var(--muted);font-size:12.5px;margin-bottom:18px}
+.field{margin-bottom:12px}.field label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:4px}
+.field input{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:10px 12px;font-size:14px}
+.field input:focus{outline:none;border-color:var(--accent)}
+.hint{font-size:10.5px;color:var(--dim);margin-top:4px}
+.btn{width:100%;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:11px;font-weight:600;font-size:14px;cursor:pointer;margin-top:6px}
+.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.5;cursor:default}
+.chk{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin:4px 0 8px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--accent)}
+.auth-foot{margin-top:16px;font-size:11.5px;color:var(--dim);text-align:center}
+.err{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red);border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:12px}
+.warn{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber);border-radius:8px;padding:10px 12px;font-size:12.5px}
+.lock{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11.5px;margin-top:10px}
+.hidden{display:none}
+</style></head>
+<body><div class="auth-wrap"><div class="auth-card">
+  <div class="logo"><b>NYAM</b>CODER <span class="muted" style="font-weight:400;font-size:12px;letter-spacing:.4px">· weather terminal</span></div>
+
+  <div id="loading"><p class="sub" style="margin-top:18px">Loading…</p></div>
+
+  <!-- the server isn't ready (SESSION_SECRET missing) -->
+  <div id="vNotReady" class="hidden"><h1>Not ready yet</h1><div class="warn" id="notReadyMsg"></div></div>
+
+  <!-- first-time setup -->
+  <form id="vSetup" class="hidden" onsubmit="doSetup(event)">
+    <h1>First-time setup</h1><p class="sub">Create the <b>manager</b> account. The manager sees and controls everything, and adds the other users.</p>
+    <div class="err hidden" id="setupErr"></div>
+    <div class="field"><label>Your name</label><input id="sName" autocomplete="name" required></div>
+    <div class="field"><label>Username</label><input id="sUser" autocomplete="username" autocapitalize="none" required></div>
+    <div class="field"><label>Password <span class="dim">(at least 10 characters)</span></label><input id="sPass" type="password" autocomplete="new-password" required></div>
+    <div class="field"><label>Repeat password</label><input id="sPass2" type="password" autocomplete="new-password" required></div>
+    <div class="field"><label>Real-account access key</label><input id="sKey" type="password" autocomplete="off" required><div class="hint">Proves you're the owner. It's the key you already use for the real account.</div></div>
+    <button class="btn" id="setupBtn">Create manager account</button>
+    <div class="auth-foot">This page only appears once, before any user exists. Your existing paper accounts will belong to you.</div>
+  </form>
+
+  <!-- sign in -->
+  <form id="vLogin" class="hidden" onsubmit="doLogin(event)">
+    <h1>Sign in</h1><p class="sub">Welcome back. Sign in to see your accounts.</p>
+    <div class="err hidden" id="loginErr"></div>
+    <div class="field"><label>Username</label><input id="lUser" autocomplete="username" autocapitalize="none" required></div>
+    <div class="field"><label>Password</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+    <label class="chk"><input type="checkbox" id="lKeep" checked> Keep me signed in on this device (30 days)</label>
+    <button class="btn" id="loginBtn">Sign in</button>
+    <div class="auth-foot">Forgot your password? Ask your manager to reset it.<br>
+      <span class="lock"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Passwords are stored scrambled — nobody can read them, not even the manager.</span></div>
+  </form>
+
+  <!-- first sign-in with a temporary password -->
+  <form id="vChange" class="hidden" onsubmit="doChange(event)">
+    <h1>Choose your own password</h1><p class="sub">You signed in with a temporary password. Pick your own to continue.</p>
+    <div class="err hidden" id="changeErr"></div>
+    <div class="field"><label>Temporary password</label><input id="cCur" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label>New password <span class="dim">(at least 10 characters)</span></label><input id="cNew" type="password" autocomplete="new-password" required></div>
+    <div class="field"><label>Repeat new password</label><input id="cNew2" type="password" autocomplete="new-password" required></div>
+    <button class="btn" id="changeBtn">Save and continue</button>
+  </form>
+</div></div>
+<script>
+const $ = id => document.getElementById(id);
+const show = id => { for (const v of ['loading', 'vNotReady', 'vSetup', 'vLogin', 'vChange']) $(v).classList.toggle('hidden', v !== id); const f = $(id).querySelector('input'); if (f) f.focus(); };
+const err = (id, msg) => { $(id).textContent = msg || ''; $(id).classList.toggle('hidden', !msg); };
+async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(j.error || ('Something went wrong (HTTP ' + r.status + ')'));
+  return j;
+}
+function busy(btn, on, label) { $(btn).disabled = on; if (label) $(btn).textContent = label; }
+async function start() {
+  try {
+    const st = await (await fetch('/api/auth/state')).json();
+    if (st.error) throw new Error(st.error);
+    if (st.secretMissing) { $('notReadyMsg').textContent = 'The server is missing its SESSION_SECRET setting. Add it in Render → Environment, then refresh this page.'; return show('vNotReady'); }
+    if (st.needsSetup) return show('vSetup');
+    // already signed in? (e.g. came back here to change a temporary password)
+    const me = await fetch('/api/auth/me');
+    if (me.ok) { const { user } = await me.json(); if (user.mustChange) return show('vChange'); return location.replace('/'); }
+    show('vLogin');
+  } catch (e) { $('notReadyMsg').textContent = 'Could not reach the server: ' + e.message + '. Refresh to try again.'; show('vNotReady'); }
+}
+async function doSetup(e) {
+  e.preventDefault(); err('setupErr');
+  if ($('sPass').value !== $('sPass2').value) return err('setupErr', 'The two passwords are not the same');
+  busy('setupBtn', true, 'Creating…');
+  try { await post('/api/auth/setup', { name: $('sName').value, username: $('sUser').value, password: $('sPass').value, accessKey: $('sKey').value }); location.replace('/'); }
+  catch (x) { err('setupErr', x.message); busy('setupBtn', false, 'Create manager account'); }
+}
+async function doLogin(e) {
+  e.preventDefault(); err('loginErr'); busy('loginBtn', true, 'Signing in…');
+  try {
+    const { user } = await post('/api/auth/login', { username: $('lUser').value, password: $('lPass').value, keep: $('lKeep').checked });
+    if (user.mustChange) { $('cCur').value = $('lPass').value; show('vChange'); $('cNew').focus(); busy('loginBtn', false, 'Sign in'); return; }
+    location.replace('/');
+  } catch (x) { err('loginErr', x.message); busy('loginBtn', false, 'Sign in'); $('lPass').select(); }
+}
+async function doChange(e) {
+  e.preventDefault(); err('changeErr');
+  if ($('cNew').value !== $('cNew2').value) return err('changeErr', 'The two new passwords are not the same');
+  busy('changeBtn', true, 'Saving…');
+  try { await post('/api/auth/password', { current: $('cCur').value, password: $('cNew').value }); location.replace('/'); }
+  catch (x) { err('changeErr', x.message); busy('changeBtn', false, 'Save and continue'); }
+}
+start();
+</script>
+</body></html>

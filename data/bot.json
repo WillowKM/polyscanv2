@@ -86,6 +86,27 @@
       },
       "trades": [
         {
+          "id": "1796414957046-gpzki",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Toronto",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "lower",
+          "bracketLabel": "8°C",
+          "stake": 1000,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-04T20:09:17.046Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796353427753-2nxnr",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Warsaw",

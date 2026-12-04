@@ -4525,7 +4525,30 @@
         "stopLossValue": 10,
         "autoTradeEnabled": true
       },
-      "trades": []
+      "trades": [
+        {
+          "id": "1796371127604-oac62",
+          "accountId": "acc_1796368548220_4iniy",
+          "city": "Paris",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "10°C",
+          "stake": 100,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-04T07:58:47.604Z",
+          "settledAt": null,
+          "profit": 0
+        }
+      ],
+      "queue": []
     }
   }
 }

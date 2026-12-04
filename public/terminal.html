@@ -188,6 +188,12 @@ tr.flash td{background:rgba(245,165,36,.16)!important;transition:background .4s}
 .nav-list button{display:flex;align-items:center;gap:12px;width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:13px 14px;margin-bottom:8px;text-align:left;font-size:14px;cursor:pointer}
 .nav-list .ico{width:18px;height:18px;color:var(--accent)}
 .nav-list .count{margin-left:auto;color:var(--muted);font-size:12px}
+.ladder{display:inline-flex;align-items:flex-end;gap:2px;height:22px;padding-bottom:4px;vertical-align:middle}.ladder.big{height:46px}.ladder i{display:block;width:6px;border-radius:1px}.ladder.big i{width:10px}
+.spread-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.chk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);cursor:pointer}
+.kvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}.kvs .kv{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--bg3)}.spread-detail{padding:8px 10px 12px;background:var(--bg2)}.spread-detail table{width:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media (max-width:820px){.kvs{grid-template-columns:repeat(2,minmax(0,1fr))}.spread-detail{overflow-x:auto;margin-top:8px}}
 </style>
 </head>
 <body>

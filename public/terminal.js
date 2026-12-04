@@ -19,6 +19,7 @@ const ICONS = {
   queue: '<line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><polyline points="4 5 5 6 4 7"/><polyline points="4 11 5 12 4 13"/><polyline points="4 17 5 18 4 19"/>',
   settings: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/>',
   scanner: '<circle cx="12" cy="12" r="9"/><path d="M12 12 L18 6"/><path d="M12 3a9 9 0 0 1 9 9"/>',
+  spread: '<rect x="3" y="13" width="3" height="7"/><rect x="8" y="8" width="3" height="12"/><rect x="13" y="5" width="3" height="15"/><rect x="18" y="10" width="3" height="10"/>',
   real: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/>',
   copier: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   market: '<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/>',
@@ -37,6 +38,7 @@ const CITY_META = {};                 // city -> { tz, group, wuUrl, nwsUrl, sta
 let ACCOUNTS = [], ACC = null, ACC_ID = localStorage.getItem('nyAccount') || null;
 let SCAN_RESULTS = null;              // last "Scan now" result for the queue tab
 let SCANNER = null, SCANNER_AT = 0;   // opportunity scanner cache
+let SPREAD = null, SPREAD_AT = 0, SPREAD_VIEW = { group: '', onlyDouble: false, open: null }; // spread tracker
 let LIVE = { settings: null, trades: [], summary: null, status: null, accounts: [] };
 let ACTIVE = null;                    // open PC panel
 let DRAWER = null;                    // open phone section
@@ -338,6 +340,7 @@ function sectionsFor() {
     ['queue', 'Queue', 'queue', ACC && ACC.queue ? ACC.queue.length : 0, 'Scan now, then queue the trades you want next'],
     ['settings', 'What to trade', 'settings', null, 'No strategies — these inputs decide'],
     ['scanner', 'Scanner', 'scanner', null, 'Live markets and weather for every city'],
+    ['spread', 'Spread', 'spread', null, 'How wide each city opens, day after day'],
   ];
   return [
     ['trade', 'Trade', 'trade', o, 'Open real-account trades'],
@@ -346,16 +349,18 @@ function sectionsFor() {
     ['target', 'Daily Target', 'target', null, 'Resets each SAST day'],
     ['copier', 'Copier', 'copier', null, 'Laptop copier settings and activity'],
     ['scanner', 'Scanner', 'scanner', null, 'Live markets and weather for every city'],
+    ['spread', 'Spread', 'spread', null, 'How wide each city opens, day after day'],
   ];
 }
 function renderTabs() {
   $('tabs').innerHTML = sectionsFor().map(([id, label, icon, count]) => `<button data-id="${id}" class="${ACTIVE === id ? 'on' : ''}" onclick="togglePanel('${id}')">${ico(icon)} ${label}${count != null ? ` <span class="count">${count}</span>` : ''}</button>`).join('');
 }
 function renderSection(id, el) {
-  const fn = { trade: secTrade, history: secHistory, stats: secStats, target: secTarget, queue: secQueue, settings: secSettings, scanner: secScanner, copier: secCopier }[id];
+  const fn = { trade: secTrade, history: secHistory, stats: secStats, target: secTarget, queue: secQueue, settings: secSettings, scanner: secScanner, copier: secCopier, spread: secSpread }[id];
   if (!fn) { el.innerHTML = ''; return; }
   el.innerHTML = fn();
   if (id === 'scanner') loadScanner(el);
+  if (id === 'spread') loadSpread(el);
 }
 function togglePanel(id) {
   if (ACTIVE === id) return closePanel();
@@ -646,6 +651,60 @@ async function loadScanner(el) {
   el.innerHTML = `<table class="desktop"><thead><tr><th>City</th><th>Local time</th><th>Stability</th><th>Forecast high</th><th>Top brackets (market %)</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${cityLinks(r.city)}</b>${r.active ? ' <span class="pill green">OPEN TRADE</span>' : ''}</td><td>${new Date().toLocaleTimeString('en-GB', { timeZone: r.m.tz, hour: '2-digit', minute: '2-digit' })} ${peak(r.hour)}</td><td>${stab(r.st)}</td><td class="mono">${fc(r)}</td><td>${favs(r)}</td><td>${link(r)}</td></tr>`).join('')}</tbody></table>
     <div class="cards">${rows.map(r => `<div class="card"><div class="row1">${cityLinks(r.city)} ${r.active ? '<span class="pill green">OPEN</span>' : ''}<span class="end">${fc(r)}</span></div><div class="row2">${new Date().toLocaleTimeString('en-GB', { timeZone: r.m.tz, hour: '2-digit', minute: '2-digit' })} ${peak(r.hour)} ${stab(r.st)} ${link(r)}</div><div class="times">${favs(r)}</div></div>`).join('')}</div>
     <div class="hint">Updated ${new Date(SCANNER_AT).toLocaleTimeString('en-GB')} · refreshes every 5 minutes while open. Stable/unstable is your 5-signal stability check.</div>`;
+}
+
+// ── spread tracker ──
+// Every morning at 08:00 SAST the server records how many brackets are open in
+// tomorrow's High-temp market for each city, and later which bracket won.
+function secSpread() { return '<div class="empty-note">Loading the spread history…</div>'; }
+function spreadColor(p) { return p >= 20 && p <= 50 ? 'var(--green)' : p >= 10 && p <= 90 ? 'var(--accent)' : p >= 5 ? 'var(--amber)' : 'var(--bg4)'; }
+function spreadLadder(r, big) {
+  if (!r || !r.ladder) return '<span class="muted">—</span>';
+  const h = big ? 46 : 22;
+  return `<span class="ladder${big ? ' big' : ''}">${r.ladder.map(([lbl, p]) => `<i title="${esc(lbl)}: ${p}%${r.winner === lbl ? ' (won)' : ''}" style="height:${Math.max(2, Math.round(h * Math.min(p, 60) / 60))}px;background:${spreadColor(p)}${r.winner === lbl ? ';box-shadow:0 3px 0 0 var(--text)' : ''}"></i>`).join('')}</span>`;
+}
+async function loadSpread(el) {
+  try {
+    if (!SPREAD || Date.now() - SPREAD_AT > 10 * 60e3) { SPREAD = await api('/api/spread?history=1'); SPREAD_AT = Date.now(); }
+  } catch (e) { el.innerHTML = `<div class="empty-note">Spread history failed to load: ${esc(e.message)}</div>`; return; }
+  if (el.isConnected) drawSpread(el);
+}
+function spreadSet(k, v) { SPREAD_VIEW[k] = v; drawSpread(body()); }
+function drawSpread(el) {
+  const d = SPREAD; if (!d) return;
+  // this account's closed trades, per city
+  const mine = {};
+  for (const t of closedTrades()) { const m = mine[t.city] || (mine[t.city] = []); m.push(t); }
+  const myCell = c => { const l = mine[c]; if (!l) return '<span class="dim">—</span>'; const st = stats(l), pl = l.reduce((s, t) => s + (t.profit || 0), 0);
+    return `${st.n} · ${Math.round(st.winRate)}% · <span class="${pl >= 0 ? 'hi' : 'lo'}">${signed(pl)}</span>`; };
+  const v = SPREAD_VIEW;
+  const rows = d.cities.filter(c => (!v.group || c.group === v.group) && (!v.onlyDouble || c.doublePct >= 50));
+  const groups = [['', 'All'], ['asia', 'Asia'], ['europe', 'Europe'], ['americas', 'Americas'], ['other', 'Other']];
+  const latestWinner = c => { const w = [...(c.history || [])].reverse().find(h => h.winner); return w ? esc(w.winner) : '<span class="dim">waiting</span>'; };
+  const pct = (n, good) => `<span class="${n >= good ? 'hi' : n === 0 ? 'dim' : ''}">${n}%</span>`;
+  const detail = c => !c.history ? '' : `<div class="spread-detail"><table><thead><tr><th>Day</th><th>Opening ladder</th><th>In play</th><th>Strong</th><th>20–50%</th><th>Top</th><th>Volume</th><th>Won</th></tr></thead><tbody>${[...c.history].reverse().map(h => `<tr><td class="mono">${h.day}</td><td>${spreadLadder(h, true)}</td><td class="mono">${h.inPlay}</td><td class="mono">${h.strong}</td><td class="mono">${h.mid}</td><td class="mono">${h.top}%</td><td class="mono">${moneyR(h.vol)}</td><td>${h.winner ? esc(h.winner) : '<span class="dim">waiting</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  const tr = c => `<tr class="click" onclick="spreadSet('open', SPREAD_VIEW.open === '${esc(c.city)}' ? null : '${esc(c.city)}')"><td><b>${esc(c.city)}</b>${c.avgVol < 1000 ? ' <span class="pill red" title="Under $1,000 traded on average — prices are unreliable">THIN</span>' : ''}</td>
+    <td class="mono">${c.days}</td><td class="mono"><b>${c.avgInPlay}</b></td><td>${pct(c.doublePct, 50)}</td><td>${pct(c.widePct, 50)}</td><td class="mono">${moneyR(c.avgVol)}</td><td>${spreadLadder(c.latest)}</td><td>${latestWinner(c)}</td><td class="mono">${myCell(c.city)}</td></tr>
+    ${v.open === c.city ? `<tr><td colspan="9" style="padding:0">${detail(c)}</td></tr>` : ''}`;
+  const card = c => `<div class="card" onclick="spreadSet('open', SPREAD_VIEW.open === '${esc(c.city)}' ? null : '${esc(c.city)}')"><div class="row1"><b>${esc(c.city)}</b>${c.avgVol < 1000 ? ' <span class="pill red">THIN</span>' : ''}<span class="end">${c.avgInPlay} in play</span></div>
+    <div class="row2">${spreadLadder(c.latest)} <span>2 at 20–50%: ${c.doublePct}%</span> <span>Wide: ${c.widePct}%</span></div>
+    <div class="times">${c.days} day${c.days === 1 ? '' : 's'} · avg ${moneyR(c.avgVol)} · last won ${latestWinner(c)}${mine[c.city] ? ' · you: ' + myCell(c.city) : ''}</div>${v.open === c.city ? detail(c) : ''}</div>`;
+  const first = d.days[0], last = d.latestDay;
+  el.innerHTML = `<div class="spread-bar">
+      <div class="seg">${groups.map(([k, l]) => `<button class="${v.group === k ? 'on' : ''}" onclick="spreadSet('group','${k}')">${l}</button>`).join('')}</div>
+      <label class="chk"><input type="checkbox" ${v.onlyDouble ? 'checked' : ''} onchange="spreadSet('onlyDouble', this.checked)"> Only cities that usually pass double-bracket</label>
+      <a class="btn ghost small" href="/api/spread.csv" style="text-decoration:none;margin-left:auto">Download CSV</a></div>
+    <div class="kvs">
+      <div class="kv"><div class="k">Days tracked</div><div class="v">${d.days.length}</div></div>
+      <div class="kv"><div class="k">Cities</div><div class="v">${d.cities.length}</div></div>
+      <div class="kv"><div class="k">Latest opening</div><div class="v">${last ? new Date(last + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—'}</div></div>
+      <div class="kv"><div class="k">Usually wide (4+ strong)</div><div class="v">${d.cities.filter(c => c.widePct >= 50).length}</div></div>
+    </div>
+    <table class="desktop"><thead><tr><th>City</th><th>Days</th><th title="How many brackets the money is really spread over">Brackets in play</th><th title="Days with 2 or more brackets priced 20–50%">Double-bracket days</th><th title="Days with 4 or more brackets priced 10–90%">Wide days</th><th>Avg volume</th><th>Latest opening</th><th>Last winner</th><th>${MODE === 'paper' ? 'This account here' : 'Real trades here'} (trades · win · P&amp;L)</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>
+    <div class="cards">${rows.map(card).join('')}</div>
+    ${rows.length ? '' : '<div class="empty-note">No cities match.</div>'}
+    <div class="legend"><span><i style="background:var(--green)"></i>20–50%</span><span><i style="background:var(--accent)"></i>10–90%</span><span><i style="background:var(--amber)"></i>5–10%</span><span><i style="background:var(--bg4)"></i>under 5%</span><span><i style="background:var(--bg4);box-shadow:0 3px 0 0 var(--text)"></i>white line under = bracket that won</span></div>
+    <div class="hint">Recorded every day at ${d.captureHourSAST}:00 SAST for tomorrow's High temp market${first ? `, since ${first}` : ''}. The winning bracket is filled in after the day ends. Click a city to see every day. Averages get meaningful after about 2 weeks.</div>`;
 }
 
 // ── real account: copier ──

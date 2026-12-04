@@ -1524,7 +1524,16 @@
           "autoResolved": true
         }
       ],
-      "queue": []
+      "queue": [
+        {
+          "city": "New York",
+          "market": "high",
+          "side": "NO",
+          "bracket": "60-61°F",
+          "day": "2026-12-04",
+          "addedAt": "2026-12-04T18:19:44.923Z"
+        }
+      ]
     },
     "acc_1796121125908_n1jas": {
       "id": "acc_1796121125908_n1jas",

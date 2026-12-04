@@ -3234,6 +3234,27 @@
       },
       "trades": [
         {
+          "id": "1796414068582-am040",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Denver",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "lower",
+          "bracketLabel": "46-47°F",
+          "stake": 50,
+          "entryPriceCents": 78,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-04T19:54:28.582Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796398479066-6gddt",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "New York",

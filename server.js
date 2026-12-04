@@ -156,7 +156,7 @@ const CITY_SLUGS = {
   'Madrid':        'madrid',
   'Cape Town':     'cape-town',
   'Atlanta':       'atlanta',
-  'New York':      'new-york',
+  'New York':      'nyc',            // Polymarket names this market "nyc", not "new-york"
   'Miami':         'miami',
   'Toronto':       'toronto',
   'Chicago':       'chicago',
@@ -3756,6 +3756,200 @@ app.post('/api/bot/scan-preview', async (req, res) => {
 
 setTimeout(() => runBotTick().catch(e => console.error('[Nyamcoder x MBE] Initial tick failed:', e.message)), 20 * 1000);
 setInterval(() => runBotTick().catch(e => console.error('[Nyamcoder x MBE] Scheduled tick failed:', e.message)), 5 * 60 * 1000);
+
+// ── SPREAD TRACKER ────────────────────────────────────────────────────────
+// Once a day (first tick after 08:00 SAST) we record how "open" tomorrow's
+// High-temp market is for every city: how many brackets are priced in a
+// tradeable range. After the day is over we go back and record which bracket
+// actually won. Over time this shows which cities really open wide, so the
+// paper accounts can be pointed at the right cities. Saved to data/spread.json
+// on GitHub, the same way bot.json is saved.
+const GITHUB_DATA_PATH_SPREAD = process.env.GITHUB_DATA_PATH_SPREAD || 'data/spread.json';
+const SPREAD_FILE = path.join(DATA_DIR, 'spread.json');
+const SPREAD_CAPTURE_HOUR_SAST = 8;
+let SPREAD_CACHE = null; let SPREAD_SHA = null; let SPREAD_BUSY = false;
+
+async function spreadGhGet() {
+  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_DATA_PATH_SPREAD}`;
+  const res = await fetch(url, { headers: { 'Authorization': `token ${GITHUB_TOKEN}`, 'Accept': 'application/vnd.github+json', 'User-Agent': 'PolyScan24-7' } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`GitHub GET failed: HTTP ${res.status}`);
+  const json = await res.json(); SPREAD_SHA = json.sha;
+  return JSON.parse(Buffer.from(json.content, 'base64').toString('utf8'));
+}
+async function spreadGhPut(data) {
+  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_DATA_PATH_SPREAD}`;
+  const body = { message: `Update spread data — ${new Date().toISOString()}`, content: Buffer.from(JSON.stringify(data, null, 2)).toString('base64'), ...(SPREAD_SHA ? { sha: SPREAD_SHA } : {}) };
+  const res = await fetch(url, { method: 'PUT', headers: { 'Authorization': `token ${GITHUB_TOKEN}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'PolyScan24-7' }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(`GitHub PUT failed: HTTP ${res.status}`);
+  const json = await res.json(); SPREAD_SHA = json.content?.sha || SPREAD_SHA;
+}
+async function loadSpread() {
+  if (SPREAD_CACHE) return SPREAD_CACHE;
+  let data = null;
+  if (GITHUB_TOKEN && GITHUB_PERSISTENCE_ENABLED) {
+    try { data = await spreadGhGet(); } catch (e) { console.error('[Spread] GitHub load failed:', e.message); }
+  }
+  if (!data) { try { data = JSON.parse(fs.readFileSync(SPREAD_FILE, 'utf8')); } catch (e) { data = null; } }
+  if (!data || typeof data !== 'object' || !data.days) data = { version: 1, days: {} };
+  SPREAD_CACHE = data;
+  return data;
+}
+async function saveSpread(data) {
+  SPREAD_CACHE = data;
+  try { fs.writeFileSync(SPREAD_FILE, JSON.stringify(data, null, 2)); } catch (e) {}
+  if (GITHUB_TOKEN && GITHUB_PERSISTENCE_ENABLED) {
+    try { await spreadGhPut(data); } catch (e) { console.error('[Spread] GitHub save failed:', e.message); }
+  }
+}
+
+// 'YYYY-MM-DD' -> 'december-5-2026' (Polymarket's date format)
+function spreadSlugDate(dateKey) {
+  const months = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return `${months[m - 1]}-${d}-${y}`;
+}
+function spreadAddDays(dateKey, n) {
+  const d = new Date(dateKey + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+// Reads one city's High-temp market for a given date. Keeps one decimal on prices.
+async function spreadFetchEvent(city, dateKey) {
+  const citySlug = CITY_SLUGS[city];
+  if (!citySlug) return null;
+  const slug = `highest-temperature-in-${citySlug}-on-${spreadSlugDate(dateKey)}`;
+  try {
+    const res = await fetch(`https://gamma-api.polymarket.com/events?slug=${slug}`, { headers: { 'Accept': 'application/json' }, timeout: 8000 });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json || !json.length) return null;
+    const ev = json[0];
+    const ladder = [];
+    for (const m of (ev.markets || [])) {
+      let p = null;
+      try { const prices = typeof m.outcomePrices === 'string' ? JSON.parse(m.outcomePrices) : m.outcomePrices; p = prices && prices[0] != null ? Math.round(parseFloat(prices[0]) * 1000) / 10 : null; } catch (e) {}
+      if (p == null || isNaN(p)) continue;
+      ladder.push({ label: m.groupItemTitle || '', p, threshold: parseFloat(m.groupItemThreshold) });
+    }
+    // Keep the brackets in temperature order (cold to hot)
+    if (ladder.every(x => !isNaN(x.threshold))) ladder.sort((a, b) => a.threshold - b.threshold);
+    return { slug, vol: Math.round(parseFloat(ev.volume) || 0), closed: !!ev.closed, ladder: ladder.map(x => [x.label, x.p]) };
+  } catch (e) { return null; }
+}
+// The numbers we track for one city on one day
+function spreadMetrics(ladder) {
+  const probs = ladder.map(x => x[1]);
+  const total = probs.reduce((s, p) => s + p, 0);
+  const norm = total > 0 ? probs.map(p => p / total) : probs;
+  const sq = norm.reduce((s, p) => s + p * p, 0);
+  const open = probs.filter(p => p >= 5 && p <= 95).length;
+  const strong = probs.filter(p => p >= 10 && p <= 90).length;
+  const mid = probs.filter(p => p >= 20 && p <= 50).length;
+  const top = probs.length ? Math.max(...probs) : 0;
+  return {
+    open, strong, mid, top: Math.round(top * 10) / 10,
+    noZone: probs.filter(p => p >= 8 && p <= 20).length,
+    inPlay: sq > 0 ? Math.round((1 / sq) * 10) / 10 : 0,
+    total: Math.round(total),
+    tier: strong >= 4 ? 1 : (strong >= 3 && open >= 4) ? 2 : 3,
+    double: mid >= 2,
+  };
+}
+async function spreadInBatches(items, size, fn) {
+  for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(fn));
+}
+
+async function runSpreadTick() {
+  if (SPREAD_BUSY) return;
+  SPREAD_BUSY = true;
+  try {
+    const data = await loadSpread();
+    const today = sastDateKey();
+    const hour = sastNow().getUTCHours();
+    let changed = false;
+
+    // 1) Record tomorrow's opening spread, once, after 08:00 SAST
+    const tomorrow = spreadAddDays(today, 1);
+    if (hour >= SPREAD_CAPTURE_HOUR_SAST && !data.days[tomorrow]) {
+      const cities = {};
+      await spreadInBatches(Object.keys(CITY_SLUGS), 5, async (city) => {
+        const ev = await spreadFetchEvent(city, tomorrow);
+        if (ev && ev.ladder.length) cities[city] = { vol: ev.vol, ladder: ev.ladder, ...spreadMetrics(ev.ladder), winner: null };
+      });
+      if (Object.keys(cities).length) {
+        data.days[tomorrow] = { capturedAt: new Date().toISOString(), cities };
+        changed = true;
+        console.log(`[Spread] Recorded opening spread for ${tomorrow}: ${Object.keys(cities).length} cities`);
+      }
+    }
+
+    // 2) Fill in the winning bracket for days that are over (look back up to 5 days)
+    for (const day of Object.keys(data.days)) {
+      if (day >= today || day < spreadAddDays(today, -5)) continue;
+      const rec = data.days[day];
+      const pending = Object.keys(rec.cities).filter(c => !rec.cities[c].winner);
+      if (!pending.length) continue;
+      await spreadInBatches(pending, 5, async (city) => {
+        const ev = await spreadFetchEvent(city, day);
+        if (!ev) return;
+        const win = ev.ladder.find(x => x[1] >= 99);
+        if (win) { rec.cities[city].winner = win[0]; changed = true; }
+      });
+    }
+
+    if (changed) await saveSpread(data);
+  } catch (e) { console.error('[Spread] tick failed:', e.message); }
+  finally { SPREAD_BUSY = false; }
+}
+setTimeout(() => runSpreadTick(), 60 * 1000);
+setInterval(() => runSpreadTick(), 5 * 60 * 1000);
+
+// Per-city summary across every tracked day
+app.get('/api/spread', async (req, res) => {
+  try {
+    const data = await loadSpread();
+    const days = Object.keys(data.days).sort();
+    const byCity = {};
+    for (const day of days) {
+      for (const [city, r] of Object.entries(data.days[day].cities)) {
+        const c = byCity[city] || (byCity[city] = { city, group: (CITY_INFO[city] || {}).group || 'other', days: 0, inPlaySum: 0, strongSum: 0, volSum: 0, doubleDays: 0, wideDays: 0, history: [] });
+        c.days++; c.inPlaySum += r.inPlay; c.strongSum += r.strong; c.volSum += r.vol;
+        if (r.double) c.doubleDays++;
+        if (r.tier === 1) c.wideDays++;
+        c.history.push({ day, ...r });
+      }
+    }
+    const cities = Object.values(byCity).map(c => {
+      const latest = c.history[c.history.length - 1];
+      return {
+        city: c.city, group: c.group, days: c.days,
+        avgInPlay: Math.round((c.inPlaySum / c.days) * 10) / 10,
+        avgStrong: Math.round((c.strongSum / c.days) * 10) / 10,
+        avgVol: Math.round(c.volSum / c.days),
+        doublePct: Math.round((c.doubleDays / c.days) * 100),
+        widePct: Math.round((c.wideDays / c.days) * 100),
+        latest,
+        history: req.query.history === '1' ? c.history : undefined,
+      };
+    }).sort((a, b) => b.avgInPlay - a.avgInPlay);
+    res.json({ days, latestDay: days[days.length - 1] || null, captureHourSAST: SPREAD_CAPTURE_HOUR_SAST, cities });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.get('/api/spread.csv', async (req, res) => {
+  try {
+    const data = await loadSpread();
+    const rows = [['day', 'city', 'volume', 'open', 'strong', 'mid', 'no_zone', 'top', 'in_play', 'tier', 'double_bracket', 'winner', 'ladder']];
+    for (const day of Object.keys(data.days).sort()) {
+      for (const [city, r] of Object.entries(data.days[day].cities)) {
+        rows.push([day, city, r.vol, r.open, r.strong, r.mid, r.noZone, r.top, r.inPlay, r.tier, r.double ? 'yes' : 'no', r.winner || '', r.ladder.map(x => `${x[0]}:${x[1]}`).join(' ')]);
+      }
+    }
+    const csv = rows.map(r => r.map(v => { const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(',')).join('\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="nyamcoder-spread.csv"');
+    res.send(csv);
+  } catch (e) { res.status(500).send(e.message); }
+});
 
 // ══════════════════════════════════════════════════════════════════════════
 // SINGLE RUNS BOT — completely separate from Nyamcoder x MBE above. Its own

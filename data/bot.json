@@ -2656,14 +2656,15 @@
           "bracketLabel": "26°C",
           "stake": 250,
           "entryPriceCents": 83,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-04T00:08:46.898Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-04T06:13:47.203Z",
+          "profit": 51.2048,
+          "autoResolved": true
         },
         {
           "id": "1796289797938-3ayls",

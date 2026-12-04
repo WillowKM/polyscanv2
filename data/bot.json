@@ -85,6 +85,27 @@
       },
       "trades": [
         {
+          "id": "1796380765559-27qoe",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Munich",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "0°C",
+          "stake": 1000,
+          "entryPriceCents": 83,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-04T10:39:25.559Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796353427753-2nxnr",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Warsaw",

@@ -85,6 +85,27 @@
       },
       "trades": [
         {
+          "id": "1796368426217-bv1tb",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Paris",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "lower",
+          "bracketLabel": "7°C",
+          "stake": 1000,
+          "entryPriceCents": 86,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-04T07:13:46.217Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796353427753-2nxnr",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Warsaw",
@@ -2602,6 +2623,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796368426401-ewtjc",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Munich",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "0°C",
+          "stake": 250,
+          "entryPriceCents": 80,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-04T07:13:46.401Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796343526799-9rr7r",
           "accountId": "acc_1796121125908_n1jas",

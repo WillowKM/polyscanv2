@@ -5264,7 +5264,7 @@
         "onePerCityPerDay": true,
         "maxTradesPerDay": 0,
         "requireDoubleBracket": false,
-        "minTradeAmount": 10,
+        "minTradeAmount": 30,
         "maxOpenOrders": 2,
         "maxSpreadCents": 3,
         "minVolumeFallback": 500,

@@ -5234,6 +5234,45 @@
         }
       ],
       "queue": []
+    },
+    "acc_1796367513671_eycsj": {
+      "id": "acc_1796367513671_eycsj",
+      "name": "6 City Wide Acc 1",
+      "startingBalance": 100,
+      "createdAt": "2026-12-04T06:58:33.671Z",
+      "settings": {
+        "engine": "inputs",
+        "marketType": "high",
+        "cities": [],
+        "tradeSides": [
+          "NO"
+        ],
+        "noBuyMinCents": 90,
+        "noBuyMaxCents": 97,
+        "yesBuyMinCents": 90,
+        "yesBuyMaxCents": 99,
+        "bracketPosition": "any",
+        "avoidPredicted": false,
+        "skipUnstable": false,
+        "onePerCityPerDay": false,
+        "maxTradesPerDay": 0,
+        "requireDoubleBracket": false,
+        "minTradeAmount": 5,
+        "maxOpenOrders": 10,
+        "maxSpreadCents": 3,
+        "minVolumeFallback": 500,
+        "exitMode": "hold",
+        "targetUnit": "cents",
+        "targetValue": 5,
+        "scalpUnit": "cents",
+        "scalpStep": 10,
+        "reBuyAfterScalp": true,
+        "stopLossEnabled": false,
+        "stopLossUnit": "cents",
+        "stopLossValue": 10,
+        "autoTradeEnabled": false
+      },
+      "trades": []
     }
   }
 }

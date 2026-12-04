@@ -5355,7 +5355,7 @@
         "skipUnstable": true,
         "onePerCityPerDay": true,
         "maxTradesPerDay": 0,
-        "requireDoubleBracket": false,
+        "requireDoubleBracket": true,
         "minTradeAmount": 30,
         "maxOpenOrders": 10,
         "maxSpreadCents": 3,

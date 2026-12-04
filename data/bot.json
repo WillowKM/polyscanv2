@@ -5289,22 +5289,29 @@
       "settings": {
         "engine": "inputs",
         "marketType": "high",
-        "cities": [],
+        "cities": [
+          "Buenos Aires",
+          "Chongqing",
+          "Madrid",
+          "Milan",
+          "Sao Paulo",
+          "Wuhan"
+        ],
         "tradeSides": [
           "NO"
         ],
-        "noBuyMinCents": 90,
-        "noBuyMaxCents": 97,
+        "noBuyMinCents": 82,
+        "noBuyMaxCents": 92,
         "yesBuyMinCents": 90,
         "yesBuyMaxCents": 99,
-        "bracketPosition": "any",
-        "avoidPredicted": false,
-        "skipUnstable": false,
-        "onePerCityPerDay": false,
+        "bracketPosition": "lower",
+        "avoidPredicted": true,
+        "skipUnstable": true,
+        "onePerCityPerDay": true,
         "maxTradesPerDay": 0,
         "requireDoubleBracket": false,
-        "minTradeAmount": 5,
-        "maxOpenOrders": 10,
+        "minTradeAmount": 30,
+        "maxOpenOrders": 2,
         "maxSpreadCents": 3,
         "minVolumeFallback": 500,
         "exitMode": "hold",
@@ -5316,7 +5323,7 @@
         "stopLossEnabled": false,
         "stopLossUnit": "cents",
         "stopLossValue": 10,
-        "autoTradeEnabled": false
+        "autoTradeEnabled": true
       },
       "trades": []
     }

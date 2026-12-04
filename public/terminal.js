@@ -20,6 +20,8 @@ const ICONS = {
   settings: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/>',
   scanner: '<circle cx="12" cy="12" r="9"/><path d="M12 12 L18 6"/><path d="M12 3a9 9 0 0 1 9 9"/>',
   spread: '<rect x="3" y="13" width="3" height="7"/><rect x="8" y="8" width="3" height="12"/><rect x="13" y="5" width="3" height="15"/><rect x="18" y="10" width="3" height="10"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.6.2 4.4 1.9 5 4.8"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/>',
   real: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/>',
   copier: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   market: '<path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/>',
@@ -33,6 +35,8 @@ const ICONS = {
 const ico = n => `<svg class="ico" viewBox="0 0 24 24">${ICONS[n] || ''}</svg>`;
 
 // ── state ────────────────────────────────────────────────────────────────
+let ME = null;                        // signed-in user { name, username, role }
+const isManager = () => !!ME && ME.role === 'manager';
 let MODE = localStorage.getItem('nyMode') === 'real' ? 'real' : 'paper';
 const CITY_META = {};                 // city -> { tz, group, wuUrl, nwsUrl, station }
 let ACCOUNTS = [], ACC = null, ACC_ID = localStorage.getItem('nyAccount') || null;
@@ -96,6 +100,8 @@ function stats(trades) {
 async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } });
   let body = {}; try { body = await r.json(); } catch (e) {}
+  if (r.status === 401 && body.error === 'not signed in') { location.replace('/login.html'); throw new Error('Signed out'); }
+  if (r.status === 403 && body.error === 'must-change-password') { location.replace('/login.html?change=1'); throw new Error('Change your password'); }
   if (!r.ok || body.error) throw new Error(body.error || ('HTTP ' + r.status));
   return body;
 }
@@ -147,14 +153,19 @@ async function refresh(full = false) {
 
 // ══ TOP BAR + SUMMARY ════════════════════════════════════════════════════
 function renderTop() {
+  document.querySelector('.top .seg').style.display = isManager() ? '' : 'none';
   $('segPaper').classList.toggle('on', MODE === 'paper');
   $('segReal').classList.toggle('on', MODE === 'real');
-  $('switchLbl').textContent = MODE === 'paper' ? 'Real' : 'Paper';
   const sel = $('acctSel');
   if (MODE === 'paper') {
     sel.disabled = false; $('newAccBtn').style.display = '';
-    sel.innerHTML = ACCOUNTS.length ? ACCOUNTS.map(a => `<option value="${esc(a.id)}" ${a.id === ACC_ID ? 'selected' : ''}>${esc(a.name)} — ${money(a.id === ACC_ID && ACC ? ACC.equity : a.equity)}</option>`).join('')
-      : '<option>No paper accounts yet</option>';
+    const opt = a => `<option value="${esc(a.id)}" ${a.id === ACC_ID ? 'selected' : ''}>${esc(a.name)} — ${money(a.id === ACC_ID && ACC ? ACC.equity : a.equity)}</option>`;
+    const owners = [...new Set(ACCOUNTS.map(a => a.ownerId))];
+    if (isManager() && owners.length > 1) {
+      // your own accounts first, then everyone else's, one group per person
+      owners.sort((x, y) => (x === ME.id ? -1 : y === ME.id ? 1 : 0));
+      sel.innerHTML = owners.map(o => { const list = ACCOUNTS.filter(a => a.ownerId === o); return `<optgroup label="${esc((list[0].ownerName || 'Unassigned') + (o === ME.id ? ' (you)' : ''))}">${list.map(opt).join('')}</optgroup>`; }).join('');
+    } else sel.innerHTML = ACCOUNTS.length ? ACCOUNTS.map(opt).join('') : '<option>No paper accounts yet</option>';
     const on = ACC && ACC.settings && ACC.settings.autoTradeEnabled;
     $('botStatus').innerHTML = `<span class="dot ${on ? 'on' : ''}"></span><span class="txt">${on ? 'Auto-trade on · scans every 5 min' : 'Auto-trade off'}</span>`;
   } else {
@@ -352,20 +363,27 @@ function sectionsFor() {
     ['spread', 'Spread', 'spread', null, 'How wide each city opens, day after day'],
   ];
 }
+// Sections that open from the user menu, not from the bottom tabs
+function allSections() {
+  const extra = [['password', 'Change my password', 'key', null, 'Signs you out on other devices']];
+  if (isManager()) extra.push(['users', 'Manage users', 'users', null, 'Manager only']);
+  return sectionsFor().concat(extra);
+}
 function renderTabs() {
   $('tabs').innerHTML = sectionsFor().map(([id, label, icon, count]) => `<button data-id="${id}" class="${ACTIVE === id ? 'on' : ''}" onclick="togglePanel('${id}')">${ico(icon)} ${label}${count != null ? ` <span class="count">${count}</span>` : ''}</button>`).join('');
 }
 function renderSection(id, el) {
-  const fn = { trade: secTrade, history: secHistory, stats: secStats, target: secTarget, queue: secQueue, settings: secSettings, scanner: secScanner, copier: secCopier, spread: secSpread }[id];
+  const fn = { trade: secTrade, history: secHistory, stats: secStats, target: secTarget, queue: secQueue, settings: secSettings, scanner: secScanner, copier: secCopier, spread: secSpread, users: secUsers, password: secPassword }[id];
   if (!fn) { el.innerHTML = ''; return; }
   el.innerHTML = fn();
   if (id === 'scanner') loadScanner(el);
   if (id === 'spread') loadSpread(el);
+  if (id === 'users') loadUsers(el);
 }
 function togglePanel(id) {
   if (ACTIVE === id) return closePanel();
   ACTIVE = id;
-  const s = sectionsFor().find(x => x[0] === id);
+  const s = allSections().find(x => x[0] === id);
   if (!s) return closePanel();
   $('panelTitle').textContent = s[1]; $('panelNote').textContent = '— ' + s[4];
   renderSection(id, $('panelBody'));
@@ -380,11 +398,15 @@ function drawerHome() {
   DRAWER = null;
   $('drawerTitle').textContent = 'Menu'; $('drawerBack').style.display = 'none';
   $('drawerBody').innerHTML = '<div class="nav-list">' + sectionsFor().map(([id, label, icon, count]) => `<button onclick="drawerOpen('${id}')">${ico(icon)}${label}<span class="count">${count != null ? count + ' ›' : '›'}</span></button>`).join('')
-    + `<button onclick="closeDrawer();setMode('${MODE === 'paper' ? 'real' : 'paper'}')">${ico('swap')}Switch to ${MODE === 'paper' ? 'Real' : 'Paper'} account<span class="count">›</span></button></div>`;
+    + (isManager() ? `<button onclick="closeDrawer();setMode('${MODE === 'paper' ? 'real' : 'paper'}')">${ico('swap')}Switch to ${MODE === 'paper' ? 'Real' : 'Paper'} account<span class="count">›</span></button>` : '')
+    + `<div class="nav-sep">${esc(ME ? ME.name : '')} · ${isManager() ? 'Manager' : 'User'}</div>`
+    + (isManager() ? `<button onclick="drawerOpen('users')">${ico('users')}Manage users<span class="count">›</span></button>` : '')
+    + `<button onclick="drawerOpen('password')">${ico('key')}Change my password<span class="count">›</span></button>`
+    + `<button onclick="signOut()">${ico('exit')}Sign out<span class="count">›</span></button></div>`;
 }
 function drawerOpen(id) {
   DRAWER = id;
-  const s = sectionsFor().find(x => x[0] === id);
+  const s = allSections().find(x => x[0] === id);
   $('drawerTitle').textContent = s[1]; $('drawerBack').style.display = 'block';
   renderSection(id, $('drawerBody'));
 }
@@ -776,10 +798,100 @@ function liveCsv() {
   a.download = `real-account-${localStorage.getItem('liveView') || 'dry-run'}-trades.csv`; a.click();
 }
 
+// ══ SIGNED-IN USER: menu, password, manage users ════════════════════════
+function renderUserMenu() {
+  if (!ME) return;
+  const u = $('user');
+  u.firstChild.textContent = (ME.name || '?').trim().charAt(0).toUpperCase();
+  const go = id => `<a href="#" onclick="openFromMenu('${id}');return false;">`;
+  u.querySelector('.user-menu').innerHTML = `<div class="who">${esc(ME.name)}</div><div class="muted" style="font-size:11px;">${isManager() ? 'Manager · sees everything' : 'User · your own paper accounts'}</div><hr>`
+    + (isManager() ? `${go('users')}Manage users</a><a href="#" onclick="setMode(MODE==='paper'?'real':'paper');$('user').classList.remove('open');return false;">Switch to ${MODE === 'paper' ? 'Real' : 'Paper'} account</a>` : '')
+    + `${go('password')}Change my password</a>`
+    + (isManager() ? '<hr><a href="/backtest.html">SorroS bot</a><a href="/stationedge">StationEdge</a><a href="/calculator.html">Old page (backup)</a>' : '')
+    + '<hr><a href="#" onclick="signOut();return false;" style="color:var(--red)">Sign out</a>';
+}
+function openFromMenu(id) { $('user').classList.remove('open'); if (isPhone()) { openDrawer(); drawerOpen(id); } else { ACTIVE = null; togglePanel(id); } }
+async function signOut() { try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {} location.replace('/login.html'); }
+
+function secPassword() {
+  return `<div style="max-width:360px">
+    <div class="field" style="margin-bottom:10px"><label>Current password</label><input id="pwCur" type="password" autocomplete="current-password"></div>
+    <div class="field" style="margin-bottom:10px"><label>New password (at least 10 characters)</label><input id="pwNew" type="password" autocomplete="new-password"></div>
+    <div class="field" style="margin-bottom:10px"><label>Repeat new password</label><input id="pwNew2" type="password" autocomplete="new-password"></div>
+    <div class="action-bar"><button class="btn" onclick="changeMyPassword()">Change password</button><span class="msg" id="pwMsg"></span></div>
+    <div class="hint">Changing it signs you out everywhere else (other phones and computers).</div></div>`;
+}
+async function changeMyPassword() {
+  if ($('pwNew').value !== $('pwNew2').value) return ($('pwMsg').textContent = 'The two new passwords are not the same.');
+  $('pwMsg').textContent = 'Saving…';
+  try { await api('/api/auth/password', { method: 'POST', body: JSON.stringify({ current: $('pwCur').value, password: $('pwNew').value }) }); }
+  catch (e) { $('pwMsg').textContent = 'Not changed: ' + e.message; return; }
+  ['pwCur', 'pwNew', 'pwNew2'].forEach(i => $(i).value = '');
+  $('pwMsg').textContent = 'Changed.';
+}
+
+// A temporary password that's easy to read out: word-word-1234
+function tempPassword() {
+  const w = ['kite', 'river', 'stone', 'cloud', 'maple', 'tiger', 'ember', 'harbor', 'falcon', 'meadow', 'copper', 'lotus', 'summit', 'breeze', 'orbit', 'canyon', 'willow', 'zebra', 'pepper', 'glacier'];
+  const r = new Uint32Array(3); crypto.getRandomValues(r);
+  return `${w[r[0] % w.length]}-${w[r[1] % w.length]}-${1000 + r[2] % 9000}`;
+}
+let USERS = [];
+function secUsers() { return '<div class="empty-note">Loading users…</div>'; }
+async function loadUsers(el) {
+  try { USERS = (await api('/api/auth/users')).users; } catch (e) { el.innerHTML = `<div class="empty-note">Could not load users: ${esc(e.message)}</div>`; return; }
+  if (el.isConnected) drawUsers(el);
+}
+function drawUsers(el) {
+  const fmt = iso => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: SAST, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never';
+  const status = u => u.disabled ? '<span class="pill red">SWITCHED OFF</span>' : u.mustChange ? '<span class="pill grey">NEW · TEMP PASSWORD</span>' : '<span class="pill green">ACTIVE</span>';
+  const role = u => `<span class="pill ${u.role === 'manager' ? 'amber' : 'grey'}">${u.role.toUpperCase()}</span>`;
+  const acts = u => u.you ? `<button class="btn ghost small" onclick="openFromMenu('password')">Change my password</button>`
+    : `<button class="btn ghost small" onclick="resetUser('${esc(u.id)}')">Reset password</button> <button class="btn ghost small" onclick="toggleUser('${esc(u.id)}', ${!u.disabled})">${u.disabled ? 'Switch on' : 'Switch off'}</button> <button class="btn danger small" onclick="removeUser('${esc(u.id)}')">Remove</button>`;
+  el.innerHTML = `<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+      <div class="msg">${USERS.length} ${USERS.length === 1 ? 'person' : 'people'} · ${USERS.filter(u => !u.disabled).length} active. Users only see their own paper accounts; managers see everything.</div>
+      <button class="btn" style="margin-left:auto" onclick="openAddUser()">+ Add user</button></div>
+    <div id="userNote"></div>
+    <table class="desktop"><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Paper accounts</th><th>Last sign-in (SAST)</th><th>Status</th><th></th></tr></thead><tbody>
+    ${USERS.map(u => `<tr><td><b>${esc(u.name)}</b>${u.you ? ' <span class="muted">(you)</span>' : ''}</td><td class="mono">${esc(u.username)}</td><td>${role(u)}</td><td class="mono">${u.accounts}</td><td>${fmt(u.lastLoginAt)}</td><td>${status(u)}</td><td style="white-space:nowrap">${acts(u)}</td></tr>`).join('')}</tbody></table>
+    <div class="cards">${USERS.map(u => `<div class="card"><div class="row1">${esc(u.name)} ${role(u)}<span class="end">${status(u)}</span></div><div class="row2">@${esc(u.username)} · ${u.accounts} paper account${u.accounts === 1 ? '' : 's'} · last sign-in ${fmt(u.lastLoginAt)}</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${acts(u)}</div></div>`).join('')}</div>
+    <div class="hint" style="margin-top:10px">Removing someone moves their paper accounts to you, so no history is lost. Switching someone off signs them out straight away.</div>`;
+}
+function showTempPassword(who, pw) {
+  $('userNote').innerHTML = `<div class="set-card" style="margin-bottom:12px;border-color:var(--amber-border)"><b>Send this to ${esc(who)}:</b> username and temporary password <span class="mono" style="font-size:15px;font-weight:700;margin:0 6px">${esc(pw)}</span>
+    <button class="btn ghost small" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(pw)}')">Copy</button><div class="hint">They must choose their own password the first time they sign in. This is the only time it's shown.</div></div>`;
+}
+function openAddUser() { $('auName').value = ''; $('auUser').value = ''; $('auPass').value = tempPassword(); $('auRole').value = 'user'; $('auMsg').textContent = ''; $('addUserModal').classList.add('open'); setTimeout(() => $('auName').focus(), 50); }
+function closeAddUser() { $('addUserModal').classList.remove('open'); }
+async function submitAddUser() {
+  const b = { name: $('auName').value.trim(), username: $('auUser').value.trim(), password: $('auPass').value, role: $('auRole').value };
+  $('auMsg').textContent = 'Adding…';
+  try { await api('/api/auth/users', { method: 'POST', body: JSON.stringify(b) }); } catch (e) { $('auMsg').textContent = e.message; return; }
+  closeAddUser(); await loadUsers(body()); showTempPassword(b.name, b.password);
+}
+async function resetUser(id) {
+  const u = USERS.find(x => x.id === id); if (!u || !confirm(`Give ${u.name} a new temporary password? They are signed out until they use it.`)) return;
+  const pw = tempPassword();
+  try { await api(`/api/auth/users/${id}/reset`, { method: 'POST', body: JSON.stringify({ password: pw }) }); } catch (e) { return alert('Not reset: ' + e.message); }
+  await loadUsers(body()); showTempPassword(u.name, pw);
+}
+async function toggleUser(id, off) {
+  const u = USERS.find(x => x.id === id); if (!u) return;
+  if (off && !confirm(`Switch ${u.name} off? They are signed out and can't sign in until you switch them back on.`)) return;
+  try { await api(`/api/auth/users/${id}/disable`, { method: 'POST', body: JSON.stringify({ disabled: off }) }); } catch (e) { return alert(e.message); }
+  loadUsers(body());
+}
+async function removeUser(id) {
+  const u = USERS.find(x => x.id === id); if (!u || !confirm(`Remove ${u.name}? Their ${u.accounts} paper account(s) move to you.`)) return;
+  try { await api(`/api/auth/users/${id}`, { method: 'DELETE' }); } catch (e) { return alert('Not removed: ' + e.message); }
+  await refresh(true); loadUsers(body());
+}
+
 // ══ ACCOUNTS + MODE ══════════════════════════════════════════════════════
 function onAccountChange() { ACC_ID = $('acctSel').value; SCAN_RESULTS = null; CH.filter = { city: '', market: '', position: '' }; refresh(true); }
 function setMode(m) {
-  MODE = m; localStorage.setItem('nyMode', m);
+  if (m === 'real' && !isManager()) return;
+  MODE = m; localStorage.setItem('nyMode', m); renderUserMenu();
   CH.filter = { city: '', market: '', position: '' };
   const keep = ACTIVE && sectionsFor().some(s => s[0] === ACTIVE) ? ACTIVE : null;
   ACTIVE = null; $('app').classList.remove('panel-open');
@@ -801,6 +913,9 @@ document.addEventListener('click', e => { if (!e.target.closest('#user')) $('use
 window.addEventListener('resize', () => { clearTimeout(window._rt); window._rt = setTimeout(drawChart, 200); });
 setupChartEvents();
 (async () => {
+  try { ME = (await api('/api/auth/me')).user; } catch (e) { return; }
+  if (!isManager()) MODE = 'paper';
+  renderUserMenu();
   try { await loadCities(); } catch (e) { console.warn('cities', e); }
   await refresh(true);
   setInterval(() => refresh(false), 20000);

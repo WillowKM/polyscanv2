@@ -7,6 +7,341 @@ const fs = require('fs');
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+// ══════════════════════════════════════════════════════════════════════════
+// LOGINS (Phase 1). Every page and API needs a signed-in user, except:
+//   - the login page itself and /api/auth/* (sign in, first-time setup)
+//   - requests that carry the real-account key (x-live-key), so the laptop
+//     copier keeps working exactly as before
+//   - public market data (GET /poly/*, GET /weather/*, /health)
+// Roles: 'manager' sees and controls everything. 'user' only sees their own
+// paper accounts and the terminal page.
+// Users are saved to data/users.json on GitHub (passwords are scrypt hashes,
+// never the password itself). Sessions are signed cookies (SESSION_SECRET).
+// ══════════════════════════════════════════════════════════════════════════
+const _authCrypto = require('crypto');
+const AUTH_COOKIE = 'ny_sess';
+const AUTH_PATH_USERS = process.env.GITHUB_DATA_PATH_USERS || 'data/users.json';
+const AUTH_MIN_PASSWORD = 10;
+const AUTH_MAX_FAILS = 5, AUTH_LOCK_MS = 15 * 60 * 1000;
+let USERS_CACHE = null, USERS_SHA = null;
+const AUTH_FAILS = new Map();     // username -> { fails, lockedUntil }   (memory only)
+const AUTH_IP_FAILS = new Map();  // ip -> { count, since }               (memory only)
+
+app.set('trust proxy', 1); // Render sits behind a proxy; needed for secure cookies + real IPs
+
+function usersFile() { return path.join(process.env.DATA_DIR || __dirname, 'users.json'); }
+async function usersGhGet() {
+  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${AUTH_PATH_USERS}`;
+  const res = await fetch(url, { headers: { 'Authorization': `token ${GITHUB_TOKEN}`, 'Accept': 'application/vnd.github+json', 'User-Agent': 'PolyScan24-7' } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`GitHub GET failed: HTTP ${res.status}`);
+  const json = await res.json(); USERS_SHA = json.sha;
+  return JSON.parse(Buffer.from(json.content, 'base64').toString('utf8'));
+}
+async function usersGhPut(data) {
+  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${AUTH_PATH_USERS}`;
+  const body = { message: `Update users — ${new Date().toISOString()}`, content: Buffer.from(JSON.stringify(data, null, 2)).toString('base64'), ...(USERS_SHA ? { sha: USERS_SHA } : {}) };
+  const res = await fetch(url, { method: 'PUT', headers: { 'Authorization': `token ${GITHUB_TOKEN}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'PolyScan24-7' }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(`GitHub PUT failed: HTTP ${res.status}`);
+  const json = await res.json(); USERS_SHA = json.content?.sha || USERS_SHA;
+}
+// If GitHub can't be reached we do NOT pretend there are no users (that would
+// re-open first-time setup); we fail and the request is retried later.
+async function loadUsers() {
+  if (USERS_CACHE) return USERS_CACHE;
+  let data = null;
+  if (GITHUB_TOKEN && GITHUB_PERSISTENCE_ENABLED) data = await usersGhGet();
+  else { try { data = JSON.parse(fs.readFileSync(usersFile(), 'utf8')); } catch (e) { data = null; } }
+  if (!data || !Array.isArray(data.users)) data = { version: 1, users: [] };
+  USERS_CACHE = data;
+  return data;
+}
+async function saveUsers(data) {
+  if (GITHUB_TOKEN && GITHUB_PERSISTENCE_ENABLED) await usersGhPut(data); // must succeed, or the change is not kept
+  USERS_CACHE = data;
+  try { fs.writeFileSync(usersFile(), JSON.stringify(data, null, 2)); } catch (e) {}
+}
+
+// ── passwords ──
+function hashPassword(pw) {
+  const salt = _authCrypto.randomBytes(16);
+  const hash = _authCrypto.scryptSync(String(pw), salt, 64, { N: 16384, r: 8, p: 1 });
+  return `scrypt$16384$8$1$${salt.toString('hex')}$${hash.toString('hex')}`;
+}
+function checkPassword(pw, stored) {
+  try {
+    const [kind, N, r, p, saltHex, hashHex] = String(stored).split('$');
+    if (kind !== 'scrypt') return false;
+    const want = Buffer.from(hashHex, 'hex');
+    const got = _authCrypto.scryptSync(String(pw), Buffer.from(saltHex, 'hex'), want.length, { N: +N, r: +r, p: +p });
+    return _authCrypto.timingSafeEqual(want, got);
+  } catch (e) { return false; }
+}
+const DUMMY_HASH = hashPassword('not-a-real-password-' + Math.random()); // keeps "unknown user" as slow as "wrong password"
+function passwordProblem(pw) {
+  if (typeof pw !== 'string' || pw.length < AUTH_MIN_PASSWORD) return `Password must be at least ${AUTH_MIN_PASSWORD} characters`;
+  if (pw.length > 200) return 'Password is too long';
+  return null;
+}
+function cleanUsername(u) { return String(u || '').trim().toLowerCase(); }
+function usernameProblem(u) { return /^[a-z0-9._-]{3,30}$/.test(u) ? null : 'Username: 3–30 letters, numbers, dots, dashes or underscores'; }
+function publicUser(u) { return { id: u.id, name: u.name, username: u.username, role: u.role, mustChange: !!u.mustChange, disabled: !!u.disabled, createdAt: u.createdAt, lastLoginAt: u.lastLoginAt || null }; }
+function safeEqualStr(a, b) { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && _authCrypto.timingSafeEqual(x, y); }
+
+// ── sessions: signed cookie "uid.version.expiry.signature" ──
+function sessionSecret() { const s = process.env.SESSION_SECRET; return s && s.length >= 16 ? s : null; }
+function signSession(uid, ver, exp) {
+  const body = `${uid}.${ver}.${exp}`;
+  const sig = _authCrypto.createHmac('sha256', sessionSecret()).update(body).digest('base64url');
+  return `${body}.${sig}`;
+}
+function readCookie(req, name) {
+  const raw = req.headers.cookie || '';
+  for (const part of raw.split(';')) { const i = part.indexOf('='); if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim()); }
+  return null;
+}
+function setSessionCookie(req, res, user, keep) {
+  const ms = keep ? 30 * 24 * 3600e3 : 12 * 3600e3;
+  const token = signSession(user.id, user.sessionVersion || 0, Date.now() + ms);
+  const parts = [`${AUTH_COOKIE}=${encodeURIComponent(token)}`, 'Path=/', 'HttpOnly', 'SameSite=Lax'];
+  if (req.secure) parts.push('Secure');
+  if (keep) parts.push(`Max-Age=${Math.floor(ms / 1000)}`);
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+function clearSessionCookie(req, res) {
+  res.setHeader('Set-Cookie', `${AUTH_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${req.secure ? '; Secure' : ''}`);
+}
+async function sessionUser(req) {
+  const secret = sessionSecret(); if (!secret) return null;
+  const tok = readCookie(req, AUTH_COOKIE); if (!tok) return null;
+  const parts = tok.split('.'); if (parts.length !== 4) return null;
+  const [uid, ver, exp, sig] = parts;
+  const want = _authCrypto.createHmac('sha256', secret).update(`${uid}.${ver}.${exp}`).digest('base64url');
+  if (!safeEqualStr(sig, want) || !(+exp > Date.now())) return null;
+  const users = await loadUsers();
+  const u = users.users.find(x => x.id === uid);
+  if (!u || u.disabled || String(u.sessionVersion || 0) !== ver) return null;
+  return u;
+}
+function liveKeyOk(req) {
+  const key = process.env.LIVE_ACCESS_KEY, got = req.get('x-live-key');
+  return !!(key && got && safeEqualStr(got, key));
+}
+
+// ── the gate ──
+const AUTH_OPEN = new Set(['/login.html', '/favicon.ico', '/health', '/api/auth/state', '/api/auth/login', '/api/auth/logout', '/api/auth/setup']);
+// what a plain 'user' may reach (everything else is manager-only)
+function userMayReach(req) {
+  const p = req.path;
+  if (p === '/' || p === '/terminal.html' || p === '/terminal.js') return true;
+  if (p.startsWith('/api/auth/')) return true;
+  if (p === '/api/bot/cities' || p === '/api/bot/scan-preview' || p.startsWith('/api/bot/accounts')) return true;
+  if (p === '/poly/batch' || p === '/weather/batch' || p.startsWith('/poly/') || p.startsWith('/weather/')) return true;
+  if (p === '/api/spread' || p === '/api/spread.csv') return true;
+  return false;
+}
+function wantsPage(req) { return req.method === 'GET' && !/^\/(api|poly|weather|calc|markets|record)\b/.test(req.path) && (req.get('accept') || '').includes('text/html'); }
+async function authGate(req, res, next) {
+  try {
+    // Block cross-site form posts: a browser always sends Origin on them.
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      const origin = req.get('origin');
+      if (origin) { let host = ''; try { host = new URL(origin).host; } catch (e) {} if (host !== req.get('host')) return res.status(403).json({ error: 'cross-site request blocked' }); }
+    }
+    if (AUTH_OPEN.has(req.path)) return next();
+    if (req.method === 'GET' && (/^\/(poly|weather)\//.test(req.path))) return next(); // public market data, as before
+    if (liveKeyOk(req)) { req.user = { id: 'live-key', role: 'manager', viaKey: true }; return next(); }
+    // The laptop copier reads its source paper account without signing in.
+    if (req.method === 'GET' && req.path.startsWith('/api/bot/accounts/') && !readCookie(req, AUTH_COOKIE)) {
+      const live = await loadLive();
+      const src = live && live.settings && live.settings.sourceAccountId;
+      if (src && req.path === `/api/bot/accounts/${src}`) { req.user = { id: 'copier', role: 'manager', viaKey: true }; return next(); }
+    }
+    if (!sessionSecret()) return res.status(503).json({ error: 'SESSION_SECRET is not set on the server' });
+    const u = await sessionUser(req);
+    if (!u) {
+      if (wantsPage(req)) return res.redirect('/login.html');
+      return res.status(401).json({ error: 'not signed in' });
+    }
+    req.user = u;
+    if (u.mustChange && !req.path.startsWith('/api/auth/')) {
+      if (wantsPage(req)) return res.redirect('/login.html?change=1');
+      return res.status(403).json({ error: 'must-change-password' });
+    }
+    if (u.role !== 'manager' && !userMayReach(req)) {
+      if (wantsPage(req)) return res.redirect('/');
+      return res.status(403).json({ error: 'managers only' });
+    }
+    next();
+  } catch (e) {
+    console.error('[Auth] gate failed:', e.message);
+    res.status(503).json({ error: 'Sign-in is temporarily unavailable. Try again in a minute.' });
+  }
+}
+app.use(authGate);
+
+function requireManager(req, res, next) { if (req.user && req.user.role === 'manager' && !req.user.viaKey) return next(); res.status(403).json({ error: 'managers only' }); }
+
+// ── paper-account ownership ──
+// Old accounts with no owner belong to the (first) manager.
+function botAccountOwner(acc, users) {
+  if (acc.ownerId && users.users.some(u => u.id === acc.ownerId)) return acc.ownerId;
+  const m = users.users.find(u => u.role === 'manager');
+  return m ? m.id : null;
+}
+async function botUserCanSee(req, acc) {
+  if (!req.user) return false;
+  if (req.user.role === 'manager') return true;
+  return botAccountOwner(acc, await loadUsers()) === req.user.id;
+}
+app.param('id', async (req, res, next, id) => {
+  if (!req.path.startsWith('/api/bot/accounts/')) return next();
+  try {
+    const bot = await loadBot();
+    const acc = bot.accounts[id];
+    if (acc && !(await botUserCanSee(req, acc))) return res.status(404).json({ error: 'account not found' });
+    next();
+  } catch (e) { next(e); }
+});
+
+// ── auth routes ──
+function clientIp(req) { return req.ip || 'unknown'; }
+app.get('/api/auth/state', async (req, res) => {
+  try {
+    const users = await loadUsers();
+    res.json({ needsSetup: users.users.length === 0, secretMissing: !sessionSecret(), liveKeySet: !!process.env.LIVE_ACCESS_KEY, minPassword: AUTH_MIN_PASSWORD });
+  } catch (e) { res.status(503).json({ error: 'Could not reach storage. Try again in a minute.' }); }
+});
+
+app.post('/api/auth/setup', async (req, res) => {
+  try {
+    if (!sessionSecret()) return res.status(503).json({ error: 'SESSION_SECRET is not set on the server yet' });
+    if (!process.env.LIVE_ACCESS_KEY) return res.status(503).json({ error: 'LIVE_ACCESS_KEY is not set on the server' });
+    const users = await loadUsers();
+    if (users.users.length) return res.status(409).json({ error: 'Setup is already done. Sign in instead.' });
+    const b = req.body || {};
+    if (!safeEqualStr(b.accessKey || '', process.env.LIVE_ACCESS_KEY)) return res.status(401).json({ error: 'That access key is not right' });
+    const username = cleanUsername(b.username), name = String(b.name || '').trim().slice(0, 60);
+    const problem = (!name && 'Enter your name') || usernameProblem(username) || passwordProblem(b.password);
+    if (problem) return res.status(400).json({ error: problem });
+    const u = { id: 'usr_' + _authCrypto.randomBytes(8).toString('hex'), name, username, role: 'manager', passHash: hashPassword(b.password), mustChange: false, disabled: false, sessionVersion: 0, createdAt: new Date().toISOString(), lastLoginAt: new Date().toISOString() };
+    await saveUsers({ version: 1, users: [u] });
+    setSessionCookie(req, res, u, true);
+    res.json({ ok: true, user: publicUser(u) });
+  } catch (e) { res.status(500).json({ error: 'Setup failed: ' + e.message }); }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    if (!sessionSecret()) return res.status(503).json({ error: 'SESSION_SECRET is not set on the server yet' });
+    const ip = clientIp(req), now = Date.now();
+    const ipf = AUTH_IP_FAILS.get(ip);
+    if (ipf && now - ipf.since < AUTH_LOCK_MS && ipf.count >= 30) return res.status(429).json({ error: 'Too many wrong tries from this network. Wait 15 minutes.' });
+    const username = cleanUsername((req.body || {}).username), pw = String((req.body || {}).password || '');
+    const lock = AUTH_FAILS.get(username);
+    if (lock && lock.lockedUntil > now) return res.status(429).json({ error: `Too many wrong tries. This account is locked for ${Math.ceil((lock.lockedUntil - now) / 60000)} more minute(s).` });
+    const users = await loadUsers();
+    const u = users.users.find(x => x.username === username);
+    const ok = checkPassword(pw, u ? u.passHash : DUMMY_HASH) && !!u;
+    if (!ok || u.disabled) {
+      const f = AUTH_FAILS.get(username) || { fails: 0, lockedUntil: 0 };
+      f.fails++; if (f.fails >= AUTH_MAX_FAILS) { f.lockedUntil = now + AUTH_LOCK_MS; f.fails = 0; }
+      AUTH_FAILS.set(username, f);
+      const g = ipf && now - ipf.since < AUTH_LOCK_MS ? ipf : { count: 0, since: now }; g.count++; AUTH_IP_FAILS.set(ip, g);
+      return res.status(401).json({ error: u && u.disabled && ok ? 'This user is switched off. Ask your manager.' : 'Wrong username or password' });
+    }
+    AUTH_FAILS.delete(username);
+    u.lastLoginAt = new Date().toISOString();
+    saveUsers(users).catch(e => console.error('[Auth] could not save last sign-in:', e.message));
+    setSessionCookie(req, res, u, !!(req.body || {}).keep);
+    res.json({ ok: true, user: publicUser(u) });
+  } catch (e) { res.status(503).json({ error: 'Sign-in is temporarily unavailable. Try again in a minute.' }); }
+});
+
+app.post('/api/auth/logout', (req, res) => { clearSessionCookie(req, res); res.json({ ok: true }); });
+
+app.get('/api/auth/me', (req, res) => {
+  if (!req.user || req.user.viaKey) return res.status(401).json({ error: 'not signed in' });
+  res.json({ user: publicUser(req.user) });
+});
+
+app.post('/api/auth/password', async (req, res) => {
+  try {
+    if (!req.user || req.user.viaKey) return res.status(401).json({ error: 'not signed in' });
+    const b = req.body || {};
+    const users = await loadUsers();
+    const u = users.users.find(x => x.id === req.user.id);
+    if (!u || !checkPassword(b.current || '', u.passHash)) return res.status(401).json({ error: 'Your current password is not right' });
+    const problem = passwordProblem(b.password); if (problem) return res.status(400).json({ error: problem });
+    if (b.password === b.current) return res.status(400).json({ error: 'Pick a new password, not the same one' });
+    u.passHash = hashPassword(b.password); u.mustChange = false; u.sessionVersion = (u.sessionVersion || 0) + 1; // signs out every other device
+    await saveUsers(users);
+    setSessionCookie(req, res, u, true);
+    res.json({ ok: true, user: publicUser(u) });
+  } catch (e) { res.status(500).json({ error: 'Not changed: ' + e.message }); }
+});
+
+// ── manager: users ──
+app.get('/api/auth/users', requireManager, async (req, res) => {
+  try {
+    const users = await loadUsers(), bot = await loadBot();
+    const count = {};
+    for (const acc of Object.values(bot.accounts)) { const o = botAccountOwner(acc, users); count[o] = (count[o] || 0) + 1; }
+    res.json({ users: users.users.map(u => ({ ...publicUser(u), accounts: count[u.id] || 0, you: u.id === req.user.id })) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.post('/api/auth/users', requireManager, async (req, res) => {
+  try {
+    const b = req.body || {}, users = await loadUsers();
+    const username = cleanUsername(b.username), name = String(b.name || '').trim().slice(0, 60);
+    const problem = (!name && 'Enter a name') || usernameProblem(username) || passwordProblem(b.password);
+    if (problem) return res.status(400).json({ error: problem });
+    if (users.users.some(u => u.username === username)) return res.status(409).json({ error: 'That username is taken' });
+    const u = { id: 'usr_' + _authCrypto.randomBytes(8).toString('hex'), name, username, role: b.role === 'manager' ? 'manager' : 'user', passHash: hashPassword(b.password), mustChange: true, disabled: false, sessionVersion: 0, createdAt: new Date().toISOString(), lastLoginAt: null };
+    users.users.push(u);
+    await saveUsers(users);
+    res.json({ ok: true, user: publicUser(u) });
+  } catch (e) { res.status(500).json({ error: 'Not added: ' + e.message }); }
+});
+async function managerEditUser(req, res, fn) {
+  try {
+    const users = await loadUsers();
+    const u = users.users.find(x => x.id === req.params.uid);
+    if (!u) return res.status(404).json({ error: 'user not found' });
+    if (u.id === req.user.id) return res.status(400).json({ error: "You can't do that to your own login here" });
+    const err = await fn(u, users); if (err) return res.status(400).json({ error: err });
+    await saveUsers(users);
+    res.json({ ok: true, user: publicUser(u) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+}
+const otherActiveManagers = (users, u) => users.users.filter(x => x.role === 'manager' && !x.disabled && x.id !== u.id).length;
+app.post('/api/auth/users/:uid/reset', requireManager, (req, res) => managerEditUser(req, res, u => {
+  const problem = passwordProblem((req.body || {}).password); if (problem) return problem;
+  u.passHash = hashPassword(req.body.password); u.mustChange = true; u.sessionVersion = (u.sessionVersion || 0) + 1;
+  AUTH_FAILS.delete(u.username);
+}));
+app.post('/api/auth/users/:uid/disable', requireManager, (req, res) => managerEditUser(req, res, (u, users) => {
+  if (u.role === 'manager' && !otherActiveManagers(users, u)) return 'Keep at least one manager switched on';
+  u.disabled = !!(req.body || {}).disabled; u.sessionVersion = (u.sessionVersion || 0) + 1;
+}));
+app.delete('/api/auth/users/:uid', requireManager, async (req, res) => {
+  try {
+    const users = await loadUsers();
+    const u = users.users.find(x => x.id === req.params.uid);
+    if (!u) return res.status(404).json({ error: 'user not found' });
+    if (u.id === req.user.id) return res.status(400).json({ error: "You can't remove yourself" });
+    if (u.role === 'manager' && !otherActiveManagers(users, u)) return res.status(400).json({ error: 'Keep at least one manager' });
+    // Their paper accounts move to the manager who removed them, so no history is lost.
+    const bot = await loadBot();
+    let moved = 0;
+    for (const acc of Object.values(bot.accounts)) if (botAccountOwner(acc, users) === u.id) { acc.ownerId = req.user.id; moved++; }
+    if (moved) await saveBot(bot);
+    users.users = users.users.filter(x => x.id !== u.id);
+    await saveUsers(users);
+    res.json({ ok: true, movedAccounts: moved });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
 // The Nyamcoder terminal (chart-first) is the homepage. The previous page
 // stays at /calculator.html as a backup, and the old TV-rotation scanner at
 // /index.html.
@@ -3598,8 +3933,12 @@ app.get('/api/bot/cities', (req, res) => {
 
 app.get('/api/bot/accounts', async (req, res) => {
   try {
-    const bot = await loadBot();
-    const accounts = Object.values(bot.accounts).map(acc => ({ id: acc.id, name: acc.name, createdAt: acc.createdAt, settings: acc.settings, ...botAccountBalance(acc) }));
+    const bot = await loadBot(), users = await loadUsers();
+    const nameOf = id => (users.users.find(u => u.id === id) || {}).name || 'Unassigned';
+    const accounts = Object.values(bot.accounts)
+      .map(acc => ({ acc, owner: botAccountOwner(acc, users) }))
+      .filter(x => req.user.role === 'manager' || x.owner === req.user.id) // users only see their own accounts
+      .map(({ acc, owner }) => ({ id: acc.id, name: acc.name, createdAt: acc.createdAt, settings: acc.settings, ownerId: owner, ownerName: nameOf(owner), ...botAccountBalance(acc) }));
     res.json({ accounts });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -3611,7 +3950,8 @@ app.post('/api/bot/accounts', async (req, res) => {
     if (!name || !Number.isFinite(bal)) return res.status(400).json({ error: 'name and startingBalance required' });
     const bot = await loadBot();
     const id = `acc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    bot.accounts[id] = { id, name, startingBalance: bal, createdAt: new Date().toISOString(), settings: defaultBotSettings(), trades: [] };
+    const ownerId = req.user && !req.user.viaKey ? req.user.id : undefined;
+    bot.accounts[id] = { id, name, ...(ownerId ? { ownerId } : {}), startingBalance: bal, createdAt: new Date().toISOString(), settings: defaultBotSettings(), trades: [] };
     await saveBot(bot);
     res.json({ ok: true, id, account: bot.accounts[id] });
   } catch (e) { res.status(500).json({ error: e.message }); }

@@ -194,6 +194,7 @@ tr.flash td{background:rgba(245,165,36,.16)!important;transition:background .4s}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--bg3)}.spread-detail{padding:8px 10px 12px;background:var(--bg2)}.spread-detail table{width:100%}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 @media (max-width:820px){.kvs{grid-template-columns:repeat(2,minmax(0,1fr))}.spread-detail{overflow-x:auto;margin-top:8px}}
+.nav-sep{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;padding:14px 12px 6px;border-top:1px solid var(--border);margin-top:8px}
 </style>
 </head>
 <body>
@@ -205,16 +206,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg3)}.spread-detail{p
     <div class="seg"><button id="segPaper" class="on" onclick="setMode('paper')">Paper</button><button id="segReal" onclick="setMode('real')">Real</button></div>
     <div class="spacer"></div>
     <div class="status" id="botStatus"><span class="dot"></span><span class="txt">…</span></div>
-    <div class="user" id="user" onclick="this.classList.toggle('open')">W
-      <div class="user-menu" onclick="event.stopPropagation()">
-        <div class="who">Willow</div><div class="muted" style="font-size:11px;">Owner</div>
-        <hr>
-        <a href="#" onclick="setMode(MODE==='paper'?'real':'paper');document.getElementById('user').classList.remove('open');return false;">Switch to <span id="switchLbl">Real</span> account</a>
-        <a href="/backtest.html">SorroS bot</a>
-        <a href="/stationedge">StationEdge</a>
-        <a href="/calculator.html">Old page (backup)</a>
-        <hr><div class="muted" style="font-size:10.5px;">Logins for your team are coming — this is where they'll live.</div>
-      </div>
+    <div class="user" id="user" onclick="this.classList.toggle('open')"> 
+      <div class="user-menu" onclick="event.stopPropagation()"></div>
     </div>
   </header>
 
@@ -254,6 +247,18 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg3)}.spread-detail{p
     <div class="field"><label>Starting balance ($)</label><input id="newAccBalance" type="number" step="1" value="1000"></div>
     <div class="msg">New accounts start with auto-trade off. Set "What to trade", then switch it on.</div>
     <div class="modal-actions"><button class="btn ghost" onclick="closeNewAccount()">Cancel</button><button class="btn" onclick="submitNewAccount()">Create</button></div>
+  </div>
+</div>
+
+<div class="modal-shade" id="addUserModal" onclick="if(event.target===this)closeAddUser()">
+  <div class="modal">
+    <h3>Add a user</h3>
+    <div class="field"><label>Name</label><input id="auName" type="text" placeholder="e.g. Thabo"></div>
+    <div class="field"><label>Username (what they type to sign in)</label><input id="auUser" type="text" autocapitalize="none" placeholder="e.g. thabo"></div>
+    <div class="field"><label>Temporary password</label><div style="display:flex;gap:6px"><input id="auPass" class="mono" type="text" autocomplete="off"><button class="btn ghost small" onclick="$('auPass').value=tempPassword()">New</button></div><div class="hint">Send this to them. They must change it the first time they sign in.</div></div>
+    <div class="field"><label>Role</label><select id="auRole"><option value="user">User — own paper accounts only</option><option value="manager">Manager — sees and controls everything</option></select></div>
+    <div class="msg" id="auMsg" style="color:var(--red)"></div>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeAddUser()">Cancel</button><button class="btn" onclick="submitAddUser()">Add user</button></div>
   </div>
 </div>
 

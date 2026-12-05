@@ -2981,6 +2981,27 @@
       },
       "trades": [
         {
+          "id": "1796491754869-s5p1j",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Buenos Aires",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "34°C or higher",
+          "stake": 88.56,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-05T17:29:14.869Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796477677171-lr9al",
           "accountId": "acc_1796123051430_91g5k",
           "city": "Los Angeles",

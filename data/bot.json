@@ -86,6 +86,27 @@
       },
       "trades": [
         {
+          "id": "1796436853406-49j5a",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Ankara",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "6°C",
+          "stake": 1000,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-05T02:14:13.406Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796429059176-d9gpb",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Madrid",
@@ -2479,6 +2500,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796436853654-goygg",
+          "accountId": "acc_1796122315603_zqdjo",
+          "city": "Ankara",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "6°C",
+          "stake": 250,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-05T02:14:13.654Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796429060282-np3g6",
           "accountId": "acc_1796122315603_zqdjo",

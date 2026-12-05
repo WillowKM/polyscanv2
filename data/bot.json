@@ -86,6 +86,27 @@
       },
       "trades": [
         {
+          "id": "1796484255606-lzzun",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Panama City",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "33°C",
+          "stake": 1000,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-05T15:24:15.606Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796477955070-173b3",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Buenos Aires",

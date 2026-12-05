@@ -3706,14 +3706,15 @@
           "bracketLabel": "46-47°F",
           "stake": 50,
           "entryPriceCents": 80,
-          "status": "open",
+          "status": "LOSS",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-04T11:44:40.690Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-05T07:09:15.919Z",
+          "profit": -50,
+          "autoResolved": true
         },
         {
           "id": "1796440455505-qumkt",

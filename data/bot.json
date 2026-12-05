@@ -2161,6 +2161,27 @@
       },
       "trades": [
         {
+          "id": "1796432953628-bxwi2",
+          "accountId": "acc_1796121842665_go14l",
+          "city": "Karachi",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "31°C",
+          "stake": 250,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-05T01:09:13.628Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796429658599-e7wlx",
           "accountId": "acc_1796121842665_go14l",
           "city": "Busan",

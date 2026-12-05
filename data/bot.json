@@ -1750,6 +1750,27 @@
       },
       "trades": [
         {
+          "id": "1796500755819-dswa1",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Denver",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "38-39°F",
+          "stake": 127.33,
+          "entryPriceCents": 83,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-05T19:59:15.819Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796433553521-5s6h8",
           "accountId": "acc_1796121125908_n1jas",
           "city": "Seattle",

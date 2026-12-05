@@ -118,14 +118,15 @@
           "bracketLabel": "13°C",
           "stake": 1000,
           "entryPriceCents": 92,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-05T00:04:19.176Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-05T14:44:13.438Z",
+          "profit": 86.9565,
+          "autoResolved": true
         },
         {
           "id": "1796436853406-49j5a",
@@ -2537,14 +2538,15 @@
           "bracketLabel": "13°C",
           "stake": 250,
           "entryPriceCents": 92,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-05T00:04:20.282Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-05T14:44:15.094Z",
+          "profit": 21.7391,
+          "autoResolved": true
         },
         {
           "id": "1796436853654-goygg",
@@ -5303,14 +5305,15 @@
           "bracketLabel": "13°C",
           "stake": 30,
           "entryPriceCents": 92,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-05T00:04:27.451Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-05T14:44:16.383Z",
+          "profit": 2.6087,
+          "autoResolved": true
         },
         {
           "id": "1796392760050-b97w2",
@@ -5487,14 +5490,15 @@
           "bracketLabel": "13°C",
           "stake": 30,
           "entryPriceCents": 92,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-05T00:04:27.452Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-05T14:44:16.383Z",
+          "profit": 2.6087,
+          "autoResolved": true
         },
         {
           "id": "1796429067452-bxuvq",

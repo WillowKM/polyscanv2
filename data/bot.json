@@ -3664,14 +3664,15 @@
           "bracketLabel": "16°C",
           "stake": 50,
           "entryPriceCents": 79,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-05T00:04:26.015Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-05T08:44:14.915Z",
+          "profit": 13.2911,
+          "autoResolved": true
         },
         {
           "id": "1796430854390-vauru",

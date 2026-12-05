@@ -3686,6 +3686,27 @@
       },
       "trades": [
         {
+          "id": "1796504981921-ccisk",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Denver",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "38-39°F",
+          "stake": 50,
+          "entryPriceCents": 71,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-05T21:09:41.921Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796491480066-8hkg6",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Houston",

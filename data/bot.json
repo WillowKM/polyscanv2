@@ -5526,6 +5526,27 @@
       },
       "trades": [
         {
+          "id": "1796460557196-d18f0",
+          "accountId": "acc_1796368548220_4iniy",
+          "city": "Tel Aviv",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "18°C",
+          "stake": 100,
+          "entryPriceCents": 90,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-05T08:49:17.196Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796429067452-7672v",
           "accountId": "acc_1796368548220_4iniy",
           "city": "Dallas",

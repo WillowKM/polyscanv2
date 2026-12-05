@@ -2877,14 +2877,15 @@
           "bracketLabel": "60-61°F",
           "stake": 250,
           "entryPriceCents": 87,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-04T00:08:49.926Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-05T00:19:14.982Z",
+          "profit": 37.3563,
+          "autoResolved": true
         },
         {
           "id": "1796348626824-5zdwz",
@@ -3460,27 +3461,6 @@
           "profit": 0
         },
         {
-          "id": "1796417954418-f6fya",
-          "accountId": "acc_1796134684990_6jtaj",
-          "city": "San Francisco",
-          "code": null,
-          "strategy": null,
-          "side": "NO",
-          "market": "high",
-          "position": "favourite",
-          "bracketLabel": "60-61°F",
-          "stake": 50,
-          "entryPriceCents": 79,
-          "status": "open",
-          "cashoutPriceCents": null,
-          "scalpChainId": null,
-          "qualifies": null,
-          "edgePct": null,
-          "openedAt": "2026-12-04T20:59:14.418Z",
-          "settledAt": null,
-          "profit": 0
-        },
-        {
           "id": "1796384680690-vthw8",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Seattle",
@@ -3563,6 +3543,28 @@
           "openedAt": "2026-12-04T00:03:57.815Z",
           "settledAt": null,
           "profit": 0
+        },
+        {
+          "id": "1796417954418-f6fya",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "San Francisco",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "60-61°F",
+          "stake": 50,
+          "entryPriceCents": 79,
+          "status": "WIN",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-04T20:59:14.418Z",
+          "settledAt": "2026-12-05T00:19:15.137Z",
+          "profit": 13.2911,
+          "autoResolved": true
         },
         {
           "id": "1796418858741-tjwi4",
@@ -4736,6 +4738,27 @@
         "autoTradeEnabled": true
       },
       "trades": [
+        {
+          "id": "1796429957117-9tcln",
+          "accountId": "acc_1796228729051_tf82r",
+          "city": "London",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "low",
+          "position": "higher",
+          "bracketLabel": "9°C",
+          "stake": 500,
+          "entryPriceCents": 88,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-05T00:19:17.117Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796342640821-51wth",
           "accountId": "acc_1796228729051_tf82r",

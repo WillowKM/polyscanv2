@@ -2216,14 +2216,15 @@
           "bracketLabel": "20°C",
           "stake": 250,
           "entryPriceCents": 87,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-05T00:14:18.599Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-05T13:34:36.823Z",
+          "profit": 37.3563,
+          "autoResolved": true
         },
         {
           "id": "1796432953628-bxwi2",
@@ -2933,6 +2934,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796477677171-lr9al",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Los Angeles",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "68-69°F",
+          "stake": 250,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-05T13:34:37.171Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796477054850-pu81k",
           "accountId": "acc_1796123051430_91g5k",

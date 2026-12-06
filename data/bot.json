@@ -5960,6 +5960,27 @@
       },
       "trades": [
         {
+          "id": "1796522980029-zvsvx",
+          "accountId": "acc_1796228729051_tf82r",
+          "city": "Miami",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "low",
+          "position": "higher",
+          "bracketLabel": "78-79°F",
+          "stake": 500,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T02:09:40.029Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796429957117-9tcln",
           "accountId": "acc_1796228729051_tf82r",
           "city": "London",

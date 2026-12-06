@@ -2521,14 +2521,15 @@
           "bracketLabel": "27°C",
           "stake": 205.19,
           "entryPriceCents": 90,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-06T01:59:14.528Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-06T09:54:14.959Z",
+          "profit": 22.7989,
+          "autoResolved": true
         },
         {
           "id": "1796521156270-oga2d",

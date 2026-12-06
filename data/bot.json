@@ -6555,6 +6555,27 @@
       },
       "trades": [
         {
+          "id": "1796525956459-stj6i",
+          "accountId": "acc_1796368548220_4iniy",
+          "city": "Guangzhou",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "32°C",
+          "stake": 100,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T02:59:16.459Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796520892002-xaip4",
           "accountId": "acc_1796368548220_4iniy",
           "city": "Hong Kong",

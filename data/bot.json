@@ -6426,6 +6426,27 @@
       },
       "trades": [
         {
+          "id": "1796517557951-9uc9x",
+          "accountId": "acc_1796368548220_4iniy",
+          "city": "Seoul",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "lower",
+          "bracketLabel": "11°C",
+          "stake": 100,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T00:39:17.951Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796429067452-7672v",
           "accountId": "acc_1796368548220_4iniy",
           "city": "Dallas",

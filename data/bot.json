@@ -86,6 +86,27 @@
       },
       "trades": [
         {
+          "id": "1796521156235-9eyf1",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Tel Aviv",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "17°C",
+          "stake": 1000,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T01:39:16.235Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796515459622-1h04p",
           "accountId": "acc_1795470147659_k4md5",
           "city": "New York",
@@ -118,14 +139,15 @@
           "bracketLabel": "16°C",
           "stake": 1000,
           "entryPriceCents": 90,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-06T00:04:19.622Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-06T01:39:13.732Z",
+          "profit": 111.1111,
+          "autoResolved": true
         },
         {
           "id": "1796508255688-6hup7",
@@ -2445,6 +2467,27 @@
       },
       "trades": [
         {
+          "id": "1796521156270-oga2d",
+          "accountId": "acc_1796121842665_go14l",
+          "city": "Guangzhou",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "32°C",
+          "stake": 250,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T01:39:16.270Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796429658599-e7wlx",
           "accountId": "acc_1796121842665_go14l",
           "city": "Busan",
@@ -3966,6 +4009,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796521157724-ezp4o",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Ankara",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "3°C",
+          "stake": 50,
+          "entryPriceCents": 80,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T01:39:17.724Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796516662145-s6z04",
           "accountId": "acc_1796134684990_6jtaj",

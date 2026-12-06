@@ -1858,6 +1858,27 @@
       },
       "trades": [
         {
+          "id": "1796553857888-uxv31",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Sao Paulo",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "23°C",
+          "stake": 184.84,
+          "entryPriceCents": 80,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T10:44:17.888Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796527455108-huo4k",
           "accountId": "acc_1796121125908_n1jas",
           "city": "Munich",

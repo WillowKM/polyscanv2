@@ -3513,14 +3513,15 @@
           "bracketLabel": "86-87°F",
           "stake": 250,
           "entryPriceCents": 90,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-06T00:04:22.254Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-06T19:44:15.960Z",
+          "profit": 27.7778,
+          "autoResolved": true
         },
         {
           "id": "1796580556117-0ardy",

@@ -3394,6 +3394,27 @@
       },
       "trades": [
         {
+          "id": "1796572755020-1sxcm",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Atlanta",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "76-77°F",
+          "stake": 214.06,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T15:59:15.020Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796543375932-drsts",
           "accountId": "acc_1796123051430_91g5k",
           "city": "Sao Paulo",
@@ -6867,6 +6888,27 @@
         "autoTradeEnabled": true
       },
       "trades": [
+        {
+          "id": "1796572756783-x0k7c",
+          "accountId": "acc_1796368548220_4iniy",
+          "city": "Atlanta",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "76-77°F",
+          "stake": 100,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T15:59:16.783Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796519955663-ns8lw",
           "accountId": "acc_1796368548220_4iniy",

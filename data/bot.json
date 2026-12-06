@@ -1838,6 +1838,27 @@
       },
       "trades": [
         {
+          "id": "1796516056764-yrv2i",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Tokyo",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "19°C",
+          "stake": 62.5,
+          "entryPriceCents": 81,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T00:14:16.764Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796515461940-k5leq",
           "accountId": "acc_1796121125908_n1jas",
           "city": "New York",
@@ -3838,6 +3859,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796516062644-kkhwd",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Seoul",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "14°C",
+          "stake": 50,
+          "entryPriceCents": 77,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T00:14:22.644Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796515763246-cbs1e",
           "accountId": "acc_1796134684990_6jtaj",

@@ -75,7 +75,7 @@
         "tradeSides": [
           "NO"
         ],
-        "bracketPosition": "any",
+        "bracketPosition": "higher",
         "avoidPredicted": true,
         "skipUnstable": true,
         "onePerCityPerDay": true,

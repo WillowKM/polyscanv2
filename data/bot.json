@@ -4032,6 +4032,27 @@
       },
       "trades": [
         {
+          "id": "1796527179222-dp0o4",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Panama City",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "31°C",
+          "stake": 50,
+          "entryPriceCents": 76,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T03:19:39.222Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796521157724-ezp4o",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Ankara",

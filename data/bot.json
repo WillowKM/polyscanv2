@@ -4097,6 +4097,27 @@
       },
       "trades": [
         {
+          "id": "1796548455893-u9upu",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Amsterdam",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "7°C",
+          "stake": 50,
+          "entryPriceCents": 72,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T09:14:15.893Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796546955506-n7mb3",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Tel Aviv",

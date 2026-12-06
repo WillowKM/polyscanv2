@@ -1902,6 +1902,27 @@
       },
       "trades": [
         {
+          "id": "1796580855484-mkxng",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Atlanta",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "lower",
+          "bracketLabel": "70-71°F",
+          "stake": 158.46,
+          "entryPriceCents": 80,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T18:14:15.484Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796553857888-uxv31",
           "accountId": "acc_1796121125908_n1jas",
           "city": "Sao Paulo",

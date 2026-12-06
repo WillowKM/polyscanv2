@@ -3394,6 +3394,27 @@
       },
       "trades": [
         {
+          "id": "1796576656009-etwc3",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Chicago",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "62°F or higher",
+          "stake": 250,
+          "entryPriceCents": 90,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-06T17:04:16.009Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796572755020-1sxcm",
           "accountId": "acc_1796123051430_91g5k",
           "city": "Atlanta",

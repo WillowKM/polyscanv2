@@ -1999,14 +1999,15 @@
           "bracketLabel": "70-71°F",
           "stake": 158.46,
           "entryPriceCents": 80,
-          "status": "open",
+          "status": "LOSS",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-06T18:14:15.484Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-07T05:54:14.916Z",
+          "profit": -158.46,
+          "autoResolved": true
         },
         {
           "id": "1796515461940-k5leq",

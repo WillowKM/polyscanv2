@@ -3151,14 +3151,15 @@
           "bracketLabel": "3°C",
           "stake": 250,
           "entryPriceCents": 90,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-07T00:09:16.981Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-07T14:24:20.600Z",
+          "profit": 27.7778,
+          "autoResolved": true
         },
         {
           "id": "1796601858822-8t6lx",
@@ -4628,6 +4629,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796653465741-up7a8",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Paris",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "1°C",
+          "stake": 50,
+          "entryPriceCents": 70,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-07T14:24:25.741Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796637856397-iihau",
           "accountId": "acc_1796134684990_6jtaj",
@@ -7922,14 +7944,15 @@
           "bracketLabel": "3°C",
           "stake": 100,
           "entryPriceCents": 90,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-07T00:09:24.659Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-07T14:24:27.350Z",
+          "profit": 11.1111,
+          "autoResolved": true
         },
         {
           "id": "1796602464884-pz2ec",

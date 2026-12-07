@@ -116,14 +116,15 @@
           "bracketLabel": "15°C",
           "stake": 1000,
           "entryPriceCents": 91,
-          "status": "open",
+          "status": "LOSS",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-07T03:59:22.027Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-07T16:09:14.709Z",
+          "profit": -1000,
+          "autoResolved": true
         },
         {
           "id": "1796601857644-2qvn1",

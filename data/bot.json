@@ -4580,6 +4580,27 @@
       },
       "trades": [
         {
+          "id": "1796621962908-1dxb3",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Seattle",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "48-49°F",
+          "stake": 50,
+          "entryPriceCents": 80,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-07T05:39:22.908Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796615656695-xrbtv",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Cape Town",

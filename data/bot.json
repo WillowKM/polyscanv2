@@ -1978,14 +1978,15 @@
           "bracketLabel": "2°C",
           "stake": 250,
           "entryPriceCents": 81,
-          "status": "open",
+          "status": "LOSS",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-07T00:04:18.662Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-07T11:59:14.673Z",
+          "profit": -250,
+          "autoResolved": true
         },
         {
           "id": "1796580855484-mkxng",

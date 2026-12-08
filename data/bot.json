@@ -2817,14 +2817,15 @@
           "bracketLabel": "58-59°F",
           "stake": 500,
           "entryPriceCents": 89,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-08T18:04:15.754Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-08T22:04:42.910Z",
+          "profit": 61.7978,
+          "autoResolved": true
         },
         {
           "id": "1796160420805-gzzpc",

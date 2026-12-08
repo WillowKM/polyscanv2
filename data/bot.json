@@ -8342,14 +8342,15 @@
           "bracketLabel": "26°C",
           "stake": 100,
           "entryPriceCents": 87,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-08T00:04:39.318Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-08T01:39:18.496Z",
+          "profit": 14.9425,
+          "autoResolved": true
         },
         {
           "id": "1796602164659-tkrys",

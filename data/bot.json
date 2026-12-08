@@ -7893,6 +7893,27 @@
       },
       "trades": [
         {
+          "id": "1796696968307-v72ii",
+          "accountId": "acc_1796367718243_x8t9q",
+          "city": "Buenos Aires",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "lower",
+          "bracketLabel": "28°C",
+          "stake": 30,
+          "entryPriceCents": 84,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T02:29:28.307Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796601864067-2aiar",
           "accountId": "acc_1796367718243_x8t9q",
           "city": "Milan",

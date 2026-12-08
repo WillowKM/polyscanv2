@@ -9032,27 +9032,6 @@
       },
       "trades": [
         {
-          "id": "1796723958222-9rtr6",
-          "accountId": "acc_1796716040713_azxlc",
-          "city": "Jeddah",
-          "code": null,
-          "strategy": null,
-          "side": "YES",
-          "market": "high",
-          "position": "favourite",
-          "bracketLabel": "28°C",
-          "stake": 300,
-          "entryPriceCents": 73,
-          "status": "open",
-          "cashoutPriceCents": null,
-          "scalpChainId": null,
-          "qualifies": null,
-          "edgePct": null,
-          "openedAt": "2026-12-08T09:59:18.222Z",
-          "settledAt": null,
-          "profit": 0
-        },
-        {
           "id": "1796716771592-kuhkw",
           "accountId": "acc_1796716040713_azxlc",
           "city": "Miami",
@@ -9072,6 +9051,28 @@
           "openedAt": "2026-12-08T07:59:31.592Z",
           "settledAt": null,
           "profit": 0
+        },
+        {
+          "id": "1796723958222-9rtr6",
+          "accountId": "acc_1796716040713_azxlc",
+          "city": "Jeddah",
+          "code": null,
+          "strategy": null,
+          "side": "YES",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "28°C",
+          "stake": 300,
+          "entryPriceCents": 73,
+          "status": "WIN",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T09:59:18.222Z",
+          "settledAt": "2026-12-08T12:04:27.422Z",
+          "profit": 110.9589,
+          "autoResolved": true
         }
       ],
       "queue": []

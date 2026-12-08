@@ -84,6 +84,27 @@
       },
       "trades": [
         {
+          "id": "1796688556668-pvj9s",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Panama City",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "34°C",
+          "stake": 1000,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T00:09:16.668Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796688274837-phk6o",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Moscow",
@@ -3749,6 +3770,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796688557464-ja2ik",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Panama City",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "34°C",
+          "stake": 250,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T00:09:17.464Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796688277096-xk1hl",
           "accountId": "acc_1796123051430_91g5k",
@@ -8141,6 +8183,27 @@
         "dailyExposureCap": 0
       },
       "trades": [
+        {
+          "id": "1796688561326-k5o9s",
+          "accountId": "acc_1796368548220_4iniy",
+          "city": "Hong Kong",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "lower",
+          "bracketLabel": "25°C",
+          "stake": 100,
+          "entryPriceCents": 82,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T00:09:21.326Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796688279318-vdy43",
           "accountId": "acc_1796368548220_4iniy",

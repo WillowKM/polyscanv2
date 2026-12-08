@@ -10107,7 +10107,7 @@
           "total": 158,
           "tier": 1,
           "double": true,
-          "winner": null
+          "winner": "54-55°F"
         },
         "Taipei": {
           "vol": 6057,
@@ -10284,7 +10284,7 @@
           "total": 105,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "58-59°F"
         },
         "Shenzhen": {
           "vol": 6839,
@@ -10520,7 +10520,7 @@
           "total": 101,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "0°C"
         },
         "Chongqing": {
           "vol": 11120,
@@ -11110,7 +11110,7 @@
           "total": 105,
           "tier": 3,
           "double": true,
-          "winner": null
+          "winner": "68-69°F"
         },
         "Amsterdam": {
           "vol": 10834,

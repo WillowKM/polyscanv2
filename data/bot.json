@@ -2851,14 +2851,15 @@
           "bracketLabel": "2°C",
           "stake": 250,
           "entryPriceCents": 89,
-          "status": "open",
+          "status": "LOSS",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-08T00:14:16.475Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-08T08:39:16.207Z",
+          "profit": -250,
+          "autoResolved": true
         },
         {
           "id": "1796690370848-rlt8j",
@@ -3291,6 +3292,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796719161095-d2ox5",
+          "accountId": "acc_1796122315603_zqdjo",
+          "city": "Jeddah",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "29°C",
+          "stake": 250,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T08:39:21.095Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796702056764-epx3o",
           "accountId": "acc_1796122315603_zqdjo",

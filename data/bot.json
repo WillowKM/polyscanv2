@@ -3972,14 +3972,15 @@
           "bracketLabel": "52-53°F",
           "stake": 250,
           "entryPriceCents": 90,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-07T00:04:19.280Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-08T07:29:27.060Z",
+          "profit": 27.7778,
+          "autoResolved": true
         },
         {
           "id": "1796675059931-s0skt",
@@ -4932,6 +4933,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796714967838-jyqjl",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Karachi",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "28°C",
+          "stake": 50,
+          "entryPriceCents": 73,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T07:29:27.838Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796709571405-mglp0",
           "accountId": "acc_1796134684990_6jtaj",

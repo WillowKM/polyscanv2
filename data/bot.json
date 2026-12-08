@@ -5000,6 +5000,27 @@
       },
       "trades": [
         {
+          "id": "1796728157739-o05nb",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Munich",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "1°C",
+          "stake": 50,
+          "entryPriceCents": 71,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T11:09:17.739Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796726056616-w3mi0",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Seoul",

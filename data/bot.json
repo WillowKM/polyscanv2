@@ -5047,6 +5047,27 @@
       },
       "trades": [
         {
+          "id": "1796750061378-pbx7s",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Amsterdam",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "8°C",
+          "stake": 50,
+          "entryPriceCents": 74,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T17:14:21.378Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796747363007-2mi81",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Houston",

@@ -3899,6 +3899,27 @@
       },
       "trades": [
         {
+          "id": "1796716770798-s7quj",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "San Francisco",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "64-65°F",
+          "stake": 250,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T07:59:30.798Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796688557464-ja2ik",
           "accountId": "acc_1796123051430_91g5k",
           "city": "Panama City",
@@ -8922,7 +8943,30 @@
         "stopLossValue": 10,
         "autoTradeEnabled": true
       },
-      "trades": []
+      "trades": [
+        {
+          "id": "1796716771592-kuhkw",
+          "accountId": "acc_1796716040713_azxlc",
+          "city": "Miami",
+          "code": null,
+          "strategy": null,
+          "side": "YES",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "84-85°F",
+          "stake": 300,
+          "entryPriceCents": 74,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T07:59:31.592Z",
+          "settledAt": null,
+          "profit": 0
+        }
+      ],
+      "queue": []
     }
   }
 }

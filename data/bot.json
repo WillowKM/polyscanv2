@@ -2819,6 +2819,27 @@
       },
       "trades": [
         {
+          "id": "1796705656173-r8opj",
+          "accountId": "acc_1796121842665_go14l",
+          "city": "Lucknow",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "26°C",
+          "stake": 52.47,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T04:54:16.173Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796690370848-rlt8j",
           "accountId": "acc_1796121842665_go14l",
           "city": "Shenzhen",

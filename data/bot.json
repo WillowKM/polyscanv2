@@ -8887,22 +8887,26 @@
       "settings": {
         "engine": "inputs",
         "marketType": "high",
-        "cities": [],
+        "cities": [
+          "Helsinki",
+          "Miami",
+          "Wellington"
+        ],
         "tradeSides": [
-          "NO"
+          "YES"
         ],
         "noBuyMinCents": 90,
         "noBuyMaxCents": 97,
-        "yesBuyMinCents": 90,
-        "yesBuyMaxCents": 99,
+        "yesBuyMinCents": 70,
+        "yesBuyMaxCents": 80,
         "bracketPosition": "any",
         "avoidPredicted": false,
         "skipUnstable": false,
-        "onePerCityPerDay": false,
+        "onePerCityPerDay": true,
         "maxTradesPerDay": 0,
         "requireDoubleBracket": false,
-        "minTradeAmount": 5,
-        "maxOpenOrders": 10,
+        "minTradeAmount": 300,
+        "maxOpenOrders": 3,
         "maxSpreadCents": 3,
         "minVolumeFallback": 500,
         "exitMode": "hold",
@@ -8914,7 +8918,7 @@
         "stopLossEnabled": false,
         "stopLossUnit": "cents",
         "stopLossValue": 10,
-        "autoTradeEnabled": false
+        "autoTradeEnabled": true
       },
       "trades": []
     }

@@ -84,6 +84,27 @@
       },
       "trades": [
         {
+          "id": "1796750356887-2zxwd",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Chicago",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "48-49°F",
+          "stake": 1000,
+          "entryPriceCents": 83,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T17:19:16.887Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796688556668-pvj9s",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Panama City",

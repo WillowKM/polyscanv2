@@ -5024,6 +5024,27 @@
       },
       "trades": [
         {
+          "id": "1796747363007-2mi81",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Houston",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "60-61°F",
+          "stake": 50,
+          "entryPriceCents": 79,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T16:29:23.007Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796728157739-o05nb",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Munich",

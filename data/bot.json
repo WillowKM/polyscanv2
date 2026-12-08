@@ -4051,14 +4051,15 @@
           "bracketLabel": "64-65°F",
           "stake": 250,
           "entryPriceCents": 92,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-08T07:59:30.798Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-08T23:24:19.224Z",
+          "profit": 21.7391,
+          "autoResolved": true
         },
         {
           "id": "1796688277096-kxx33",

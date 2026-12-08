@@ -4034,6 +4034,27 @@
       },
       "trades": [
         {
+          "id": "1796760857499-c02ca",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Denver",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "42-43°F",
+          "stake": 250,
+          "entryPriceCents": 90,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T20:14:17.499Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796716770798-s7quj",
           "accountId": "acc_1796123051430_91g5k",
           "city": "San Francisco",

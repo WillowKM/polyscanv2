@@ -2012,6 +2012,27 @@
       },
       "trades": [
         {
+          "id": "1796748557560-m3z1a",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Chicago",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "48-49°F",
+          "stake": 54.88,
+          "entryPriceCents": 83,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-08T16:49:17.560Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796745561025-ay1xv",
           "accountId": "acc_1796121125908_n1jas",
           "city": "Houston",

@@ -9222,7 +9222,7 @@
           "total": 103,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "4°C"
         },
         "Istanbul": {
           "vol": 1221,
@@ -9871,7 +9871,7 @@
           "total": 107,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "58-59°F"
         },
         "Denver": {
           "vol": 207,
@@ -10402,7 +10402,7 @@
           "total": 102,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "27°C"
         },
         "Helsinki": {
           "vol": 9436,
@@ -11169,7 +11169,7 @@
           "total": 104,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "7°C"
         },
         "Manila": {
           "vol": 2303,

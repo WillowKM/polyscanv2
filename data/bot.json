@@ -84,6 +84,27 @@
       },
       "trades": [
         {
+          "id": "1796822957667-3npr9",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Atlanta",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "56-57°F",
+          "stake": 1000,
+          "entryPriceCents": 87,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-09T13:29:17.667Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796810056998-k92c8",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Madrid",
@@ -4339,6 +4360,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796822958098-fm2uj",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Atlanta",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "56-57°F",
+          "stake": 250,
+          "entryPriceCents": 87,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-09T13:29:18.098Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796783656544-7e0gt",
           "accountId": "acc_1796123051430_91g5k",
@@ -9491,6 +9533,27 @@
       },
       "trades": [
         {
+          "id": "1796822958651-e7cm9",
+          "accountId": "acc_1796368548220_4iniy",
+          "city": "Atlanta",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "56-57°F",
+          "stake": 150,
+          "entryPriceCents": 87,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-09T13:29:18.651Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796774668769-1le6b",
           "accountId": "acc_1796368548220_4iniy",
           "city": "Tel Aviv",
@@ -9502,14 +9565,15 @@
           "bracketLabel": "13°C",
           "stake": 150,
           "entryPriceCents": 88,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-09T00:04:28.769Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-09T13:29:18.650Z",
+          "profit": 20.4545,
+          "autoResolved": true
         },
         {
           "id": "1796688859370-3voor",

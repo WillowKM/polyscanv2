@@ -11410,7 +11410,7 @@
           "total": 103,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "20°C"
         },
         "Singapore": {
           "vol": 4507,
@@ -11469,7 +11469,7 @@
           "total": 102,
           "tier": 3,
           "double": true,
-          "winner": null
+          "winner": "34°C"
         },
         "Shanghai": {
           "vol": 10646,
@@ -11528,7 +11528,7 @@
           "total": 104,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "11°C"
         },
         "Seoul": {
           "vol": 19529,
@@ -11587,7 +11587,7 @@
           "total": 102,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "8°C"
         },
         "Tokyo": {
           "vol": 8362,
@@ -11646,7 +11646,7 @@
           "total": 101,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "15°C"
         },
         "Lucknow": {
           "vol": 9025,
@@ -11705,7 +11705,7 @@
           "total": 106,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "26°C"
         },
         "Beijing": {
           "vol": 4155,
@@ -11764,7 +11764,7 @@
           "total": 105,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "-1°C"
         },
         "Karachi": {
           "vol": 3052,
@@ -11823,7 +11823,7 @@
           "total": 104,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "27°C"
         },
         "Chengdu": {
           "vol": 1771,
@@ -11882,7 +11882,7 @@
           "total": 109,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "13°C"
         },
         "Kuala Lumpur": {
           "vol": 2256,
@@ -11941,7 +11941,7 @@
           "total": 105,
           "tier": 3,
           "double": true,
-          "winner": null
+          "winner": "33°C"
         },
         "Tel Aviv": {
           "vol": 3613,
@@ -12000,7 +12000,7 @@
           "total": 101,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "14°C"
         },
         "Istanbul": {
           "vol": 1200,
@@ -12059,7 +12059,7 @@
           "total": 108,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "8°C"
         },
         "Paris": {
           "vol": 11295,
@@ -12118,7 +12118,7 @@
           "total": 104,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "12°C"
         },
         "Jeddah": {
           "vol": 3925,
@@ -12177,7 +12177,7 @@
           "total": 102,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "27°C"
         },
         "Warsaw": {
           "vol": 13113,
@@ -12236,7 +12236,7 @@
           "total": 104,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "1°C"
         },
         "Madrid": {
           "vol": 6756,
@@ -12295,7 +12295,7 @@
           "total": 108,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "12°C"
         },
         "Atlanta": {
           "vol": 5656,
@@ -12413,7 +12413,7 @@
           "total": 99,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "52-53°F"
         },
         "Cape Town": {
           "vol": 1488,
@@ -12472,7 +12472,7 @@
           "total": 99,
           "tier": 1,
           "double": true,
-          "winner": null
+          "winner": "37°C or higher"
         },
         "London": {
           "vol": 11171,
@@ -12531,7 +12531,7 @@
           "total": 103,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "13°C"
         },
         "Chicago": {
           "vol": 7404,
@@ -12590,7 +12590,7 @@
           "total": 100,
           "tier": 3,
           "double": true,
-          "winner": null
+          "winner": "46-47°F"
         },
         "Houston": {
           "vol": 7839,
@@ -12708,7 +12708,7 @@
           "total": 102,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "84-85°F"
         },
         "Denver": {
           "vol": 195,
@@ -12767,7 +12767,7 @@
           "total": 127,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "46-47°F"
         },
         "Toronto": {
           "vol": 4536,
@@ -12826,7 +12826,7 @@
           "total": 106,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "8°C"
         },
         "Seattle": {
           "vol": 849,
@@ -12944,7 +12944,7 @@
           "total": 103,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "26°C"
         },
         "Taipei": {
           "vol": 6704,
@@ -13003,7 +13003,7 @@
           "total": 104,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "26°C"
         },
         "San Francisco": {
           "vol": 2890,
@@ -13121,7 +13121,7 @@
           "total": 102,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "64-65°F"
         },
         "Chongqing": {
           "vol": 10811,
@@ -13180,7 +13180,7 @@
           "total": 97,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "9°C"
         },
         "Shenzhen": {
           "vol": 5524,
@@ -13239,7 +13239,7 @@
           "total": 105,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "26°C"
         },
         "Munich": {
           "vol": 11877,
@@ -13357,7 +13357,7 @@
           "total": 104,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "0°C"
         },
         "Buenos Aires": {
           "vol": 3090,
@@ -13416,7 +13416,7 @@
           "total": 105,
           "tier": 1,
           "double": false,
-          "winner": null
+          "winner": "30°C"
         },
         "Austin": {
           "vol": 7706,
@@ -13534,7 +13534,7 @@
           "total": 106,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "-1°C"
         },
         "Busan": {
           "vol": 7795,
@@ -13593,7 +13593,7 @@
           "total": 102,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "12°C"
         },
         "Milan": {
           "vol": 9646,
@@ -13652,7 +13652,7 @@
           "total": 102,
           "tier": 1,
           "double": true,
-          "winner": null
+          "winner": "10°C"
         },
         "Ankara": {
           "vol": 3674,
@@ -13711,7 +13711,7 @@
           "total": 106,
           "tier": 3,
           "double": true,
-          "winner": null
+          "winner": "-1°C"
         },
         "Sao Paulo": {
           "vol": 2368,
@@ -13770,7 +13770,7 @@
           "total": 104,
           "tier": 2,
           "double": true,
-          "winner": null
+          "winner": "29°C or higher"
         },
         "Los Angeles": {
           "vol": 3046,
@@ -13888,7 +13888,7 @@
           "total": 102,
           "tier": 3,
           "double": true,
-          "winner": null
+          "winner": "4°C"
         },
         "Mexico City": {
           "vol": 1925,
@@ -14006,7 +14006,7 @@
           "total": 105,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "33°C"
         },
         "Amsterdam": {
           "vol": 7040,
@@ -14065,7 +14065,7 @@
           "total": 103,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "11°C"
         },
         "Panama City": {
           "vol": 268,
@@ -14124,7 +14124,7 @@
           "total": 112,
           "tier": 3,
           "double": true,
-          "winner": null
+          "winner": "33°C"
         },
         "Guangzhou": {
           "vol": 3931,
@@ -14183,7 +14183,7 @@
           "total": 105,
           "tier": 1,
           "double": true,
-          "winner": null
+          "winner": "26°C"
         }
       }
     },

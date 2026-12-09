@@ -3017,6 +3017,27 @@
       },
       "trades": [
         {
+          "id": "1796775260629-sylu7",
+          "accountId": "acc_1796121842665_go14l",
+          "city": "Chongqing",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "11°C",
+          "stake": 21.74,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-09T00:14:20.629Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796774661309-bq0qs",
           "accountId": "acc_1796121842665_go14l",
           "city": "Karachi",

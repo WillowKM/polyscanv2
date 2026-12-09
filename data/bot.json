@@ -5460,6 +5460,27 @@
       },
       "trades": [
         {
+          "id": "1796806158513-pwjh3",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Los Angeles",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "76-77°F",
+          "stake": 50,
+          "entryPriceCents": 70,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-09T08:49:18.513Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796801057438-pzwq0",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "London",
@@ -8363,6 +8384,27 @@
         "autoTradeEnabled": true
       },
       "trades": [
+        {
+          "id": "1796806158891-zpqle",
+          "accountId": "acc_1796228729051_tf82r",
+          "city": "Hong Kong",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "low",
+          "position": "higher",
+          "bracketLabel": "21°C",
+          "stake": 500,
+          "entryPriceCents": 89,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-09T08:49:18.891Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796774668270-zutcy",
           "accountId": "acc_1796228729051_tf82r",

@@ -14955,7 +14955,7 @@
           "total": 105,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "4°C"
         },
         "Tel Aviv": {
           "vol": 7097,
@@ -15486,7 +15486,7 @@
           "total": 153,
           "tier": 1,
           "double": true,
-          "winner": null
+          "winner": "56-57°F"
         },
         "Toronto": {
           "vol": 1519,
@@ -15958,7 +15958,7 @@
           "total": 102,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "62-63°F"
         },
         "Helsinki": {
           "vol": 6140,
@@ -16312,7 +16312,7 @@
           "total": 108,
           "tier": 3,
           "double": false,
-          "winner": null
+          "winner": "68-69°F"
         },
         "Ankara": {
           "vol": 5806,

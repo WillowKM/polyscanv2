@@ -4666,6 +4666,27 @@
       },
       "trades": [
         {
+          "id": "1796870074929-upr6e",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Sao Paulo",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "30°C",
+          "stake": 250,
+          "entryPriceCents": 88,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-10T02:34:34.929Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796861065146-8ercs",
           "accountId": "acc_1796123051430_91g5k",
           "city": "Austin",
@@ -5921,6 +5942,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796870088956-utphq",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Sao Paulo",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "lower",
+          "bracketLabel": "27°C",
+          "stake": 50,
+          "entryPriceCents": 79,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-10T02:34:48.956Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796869157282-w1t9h",
           "accountId": "acc_1796134684990_6jtaj",

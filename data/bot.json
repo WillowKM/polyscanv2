@@ -9184,14 +9184,15 @@
           "bracketLabel": "44-45°F",
           "stake": 349.79,
           "entryPriceCents": 83,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-10T00:04:30.417Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-10T08:04:18.571Z",
+          "profit": 71.6437,
+          "autoResolved": true
         },
         {
           "id": "1796806158891-zpqle",

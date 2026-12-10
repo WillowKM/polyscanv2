@@ -2166,6 +2166,27 @@
       },
       "trades": [
         {
+          "id": "1796861961907-ngpj7",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "San Francisco",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "60-61°F",
+          "stake": 250,
+          "entryPriceCents": 83,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-10T00:19:21.907Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796861658449-nid41",
           "accountId": "acc_1796121125908_n1jas",
           "city": "Buenos Aires",
@@ -3109,6 +3130,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796861961920-m9xn3",
+          "accountId": "acc_1796121398379_py9dg",
+          "city": "San Francisco",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "60-61°F",
+          "stake": 500,
+          "entryPriceCents": 83,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-10T00:19:21.920Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796785756517-3clfj",
           "accountId": "acc_1796121398379_py9dg",
@@ -5856,6 +5898,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1796861962686-0ohr7",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "San Francisco",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "56-57°F",
+          "stake": 50,
+          "entryPriceCents": 72,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-10T00:19:22.686Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796861681308-x2ck4",
           "accountId": "acc_1796134684990_6jtaj",

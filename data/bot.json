@@ -5994,6 +5994,27 @@
       },
       "trades": [
         {
+          "id": "1796932760620-e3kyh",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Mexico City",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "20°C",
+          "stake": 50,
+          "entryPriceCents": 73,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-10T19:59:20.620Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796909958336-75hle",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Chicago",

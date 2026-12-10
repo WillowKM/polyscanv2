@@ -10274,6 +10274,27 @@
       },
       "trades": [
         {
+          "id": "1796862561389-nrx22",
+          "accountId": "acc_1796368548220_4iniy",
+          "city": "Shenzhen",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "22°C",
+          "stake": 150,
+          "entryPriceCents": 88,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-10T00:29:21.389Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796861071353-f5h7t",
           "accountId": "acc_1796368548220_4iniy",
           "city": "Guangzhou",

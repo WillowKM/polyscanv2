@@ -10805,6 +10805,27 @@
       },
       "trades": [
         {
+          "id": "1796868559273-ct9us",
+          "accountId": "acc_1796716040713_azxlc",
+          "city": "Helsinki",
+          "code": null,
+          "strategy": null,
+          "side": "YES",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "-1°C",
+          "stake": 300,
+          "entryPriceCents": 76,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-10T02:09:19.273Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796861364335-4v4d9",
           "accountId": "acc_1796716040713_azxlc",
           "city": "Miami",

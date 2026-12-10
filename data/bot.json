@@ -9822,14 +9822,15 @@
           "bracketLabel": "26°C",
           "stake": 30,
           "entryPriceCents": 91,
-          "status": "open",
+          "status": "LOSS",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-10T07:49:41.966Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-10T18:04:19.170Z",
+          "profit": -30,
+          "autoResolved": true
         },
         {
           "id": "1796861070733-koxxt",

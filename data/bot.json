@@ -9426,6 +9426,27 @@
       },
       "trades": [
         {
+          "id": "1796904258880-ftedr",
+          "accountId": "acc_1796367513671_eycsj",
+          "city": "Sao Paulo",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "30°C",
+          "stake": 30,
+          "entryPriceCents": 89,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-10T12:04:18.880Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796861070733-yncm3",
           "accountId": "acc_1796367513671_eycsj",
           "city": "Madrid",

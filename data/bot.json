@@ -6282,6 +6282,27 @@
       },
       "trades": [
         {
+          "id": "1796993658155-2skcv",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Ankara",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "1°C",
+          "stake": 50,
+          "entryPriceCents": 72,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T12:54:18.155Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796975958179-wax0t",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Sao Paulo",

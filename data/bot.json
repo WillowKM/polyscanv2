@@ -2210,6 +2210,27 @@
       },
       "trades": [
         {
+          "id": "1796948957324-8xbim",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Taipei",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "lower",
+          "bracketLabel": "20°C",
+          "stake": 250,
+          "entryPriceCents": 81,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T00:29:17.324Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796947757865-3t67p",
           "accountId": "acc_1796121125908_n1jas",
           "city": "Chengdu",

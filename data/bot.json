@@ -4961,6 +4961,27 @@
       },
       "trades": [
         {
+          "id": "1797013471679-zmdm8",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Austin",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "72-73°F",
+          "stake": 250,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T18:24:31.679Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1797002067585-6zowc",
           "accountId": "acc_1796123051430_91g5k",
           "city": "New York",

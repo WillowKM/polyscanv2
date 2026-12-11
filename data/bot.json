@@ -11879,6 +11879,27 @@
       },
       "trades": [
         {
+          "id": "1797001159044-mpn32",
+          "accountId": "acc_1796716040713_azxlc",
+          "city": "Istanbul",
+          "code": null,
+          "strategy": null,
+          "side": "YES",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "11°C",
+          "stake": 300,
+          "entryPriceCents": 75,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T14:59:19.044Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796976562852-ndbh1",
           "accountId": "acc_1796716040713_azxlc",
           "city": "Miami",

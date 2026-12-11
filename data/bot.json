@@ -3414,6 +3414,27 @@
       },
       "trades": [
         {
+          "id": "1796949857554-p7smg",
+          "accountId": "acc_1796121842665_go14l",
+          "city": "Guangzhou",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "18°C",
+          "stake": 72.44,
+          "entryPriceCents": 89,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T00:44:17.554Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796947490726-yv765",
           "accountId": "acc_1796121842665_go14l",
           "city": "Manila",
@@ -10847,6 +10868,27 @@
         "dailyExposureCap": 0
       },
       "trades": [
+        {
+          "id": "1796949858467-lf6y4",
+          "accountId": "acc_1796368548220_4iniy",
+          "city": "Guangzhou",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "18°C",
+          "stake": 150,
+          "entryPriceCents": 89,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T00:44:18.467Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796947492353-m4rk4",
           "accountId": "acc_1796368548220_4iniy",

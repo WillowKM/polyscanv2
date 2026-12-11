@@ -4019,6 +4019,27 @@
       },
       "trades": [
         {
+          "id": "1796951657543-turgr",
+          "accountId": "acc_1796122315603_zqdjo",
+          "city": "Madrid",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "15°C",
+          "stake": 250,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T01:14:17.543Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796947490726-jjv26",
           "accountId": "acc_1796122315603_zqdjo",
           "city": "Jeddah",
@@ -9788,6 +9809,27 @@
       },
       "trades": [
         {
+          "id": "1796951658147-9psq3",
+          "accountId": "acc_1796367513671_eycsj",
+          "city": "Madrid",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "15°C",
+          "stake": 30,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T01:14:18.147Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796861070733-yncm3",
           "accountId": "acc_1796367513671_eycsj",
           "city": "Madrid",
@@ -10393,6 +10435,27 @@
         "autoTradeEnabled": true
       },
       "trades": [
+        {
+          "id": "1796951658147-rizk9",
+          "accountId": "acc_1796367871678_7ym2b",
+          "city": "Madrid",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "15°C",
+          "stake": 30,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T01:14:18.147Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796861070733-19jiw",
           "accountId": "acc_1796367871678_7ym2b",

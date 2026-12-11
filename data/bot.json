@@ -83,6 +83,27 @@
       },
       "trades": [
         {
+          "id": "1797002067489-zvfnk",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "New York",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "52-53°F",
+          "stake": 1000,
+          "entryPriceCents": 90,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T15:14:27.489Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796980482408-uwafv",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Sao Paulo",
@@ -4916,6 +4937,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1797002067585-6zowc",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "New York",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "52-53°F",
+          "stake": 250,
+          "entryPriceCents": 90,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T15:14:27.585Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796988857743-21y18",
           "accountId": "acc_1796123051430_91g5k",

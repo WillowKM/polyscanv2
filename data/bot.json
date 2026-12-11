@@ -6282,6 +6282,27 @@
       },
       "trades": [
         {
+          "id": "1796997870110-9i1yq",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Jeddah",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "29°C",
+          "stake": 50,
+          "entryPriceCents": 74,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T14:04:30.110Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796975958179-wax0t",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Sao Paulo",
@@ -11834,6 +11855,27 @@
         "autoTradeEnabled": true
       },
       "trades": [
+        {
+          "id": "1796997871470-8a1dl",
+          "accountId": "acc_1796716040713_azxlc",
+          "city": "Jeddah",
+          "code": null,
+          "strategy": null,
+          "side": "YES",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "28°C",
+          "stake": 300,
+          "entryPriceCents": 75,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T14:04:31.470Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1796976562852-ndbh1",
           "accountId": "acc_1796716040713_azxlc",

@@ -2210,6 +2210,27 @@
       },
       "trades": [
         {
+          "id": "1796947757865-3t67p",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Chengdu",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "12°C",
+          "stake": 250,
+          "entryPriceCents": 80,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-11T00:09:17.865Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1796861961907-ngpj7",
           "accountId": "acc_1796121125908_n1jas",
           "city": "San Francisco",

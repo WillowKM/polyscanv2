@@ -2319,6 +2319,27 @@
       },
       "trades": [
         {
+          "id": "1797064773318-r5d19",
+          "accountId": "acc_1796121125908_n1jas",
+          "city": "Ankara",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "lower",
+          "bracketLabel": "4°C",
+          "stake": 250,
+          "entryPriceCents": 83,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-12T08:39:33.318Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1797055757298-wv4el",
           "accountId": "acc_1796121125908_n1jas",
           "city": "Jeddah",

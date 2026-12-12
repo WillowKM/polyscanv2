@@ -12257,14 +12257,15 @@
           "bracketLabel": "52-53°F",
           "stake": 150,
           "entryPriceCents": 85,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-12T00:04:46.296Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-12T18:04:24.718Z",
+          "profit": 26.4706,
+          "autoResolved": true
         },
         {
           "id": "1797033886296-vi0pc",

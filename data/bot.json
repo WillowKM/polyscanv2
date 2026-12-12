@@ -6693,6 +6693,27 @@
       },
       "trades": [
         {
+          "id": "1797049158370-wtfsw",
+          "accountId": "acc_1796134684990_6jtaj",
+          "city": "Jeddah",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "favourite",
+          "bracketLabel": "32°C",
+          "stake": 50,
+          "entryPriceCents": 75,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-12T04:19:18.370Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1797048858934-5rcv7",
           "accountId": "acc_1796134684990_6jtaj",
           "city": "Moscow",

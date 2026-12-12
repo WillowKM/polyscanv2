@@ -83,6 +83,27 @@
       },
       "trades": [
         {
+          "id": "1797091757950-4h4qc",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Moscow",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "-4°C",
+          "stake": 1000,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-12T16:09:17.950Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1797075257534-44xx7",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Sao Paulo",
@@ -115,14 +136,15 @@
           "bracketLabel": "10°C",
           "stake": 1000,
           "entryPriceCents": 92,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-12T09:19:17.550Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-12T16:09:17.026Z",
+          "profit": 86.9565,
+          "autoResolved": true
         },
         {
           "id": "1797033860624-cv2v8",
@@ -4381,14 +4403,15 @@
           "bracketLabel": "10°C",
           "stake": 250,
           "entryPriceCents": 90,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-12T00:04:22.039Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-12T16:09:21.008Z",
+          "profit": 27.7778,
+          "autoResolved": true
         },
         {
           "id": "1797041358023-z5c3v",
@@ -12255,14 +12278,15 @@
           "bracketLabel": "10°C",
           "stake": 150,
           "entryPriceCents": 90,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-12T00:04:46.296Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-12T16:09:23.621Z",
+          "profit": 16.6667,
+          "autoResolved": true
         },
         {
           "id": "1797033886296-53rbv",

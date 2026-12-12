@@ -13032,14 +13032,15 @@
           "bracketLabel": "78-79°F",
           "stake": 300,
           "entryPriceCents": 75,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-12T15:14:19.976Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-12T20:09:21.511Z",
+          "profit": 100,
+          "autoResolved": true
         },
         {
           "id": "1796976562852-ndbh1",

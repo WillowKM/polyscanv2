@@ -2418,14 +2418,15 @@
           "bracketLabel": "22°C",
           "stake": 250,
           "entryPriceCents": 81,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-12T00:04:21.718Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-12T19:49:18.572Z",
+          "profit": 58.642,
+          "autoResolved": true
         },
         {
           "id": "1797033861718-cv3pw",
@@ -5331,6 +5332,27 @@
         "dailyExposureCap": 1000
       },
       "trades": [
+        {
+          "id": "1797104958930-wswd7",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Houston",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "78-79°F",
+          "stake": 250,
+          "entryPriceCents": 91,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-12T19:49:18.930Z",
+          "settledAt": null,
+          "profit": 0
+        },
         {
           "id": "1797033862373-5yc7d",
           "accountId": "acc_1796123051430_91g5k",

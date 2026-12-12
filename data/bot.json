@@ -12201,6 +12201,27 @@
       },
       "trades": [
         {
+          "id": "1797089060474-0uje2",
+          "accountId": "acc_1796368548220_4iniy",
+          "city": "Moscow",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "-4°C",
+          "stake": 150,
+          "entryPriceCents": 88,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-12T15:24:20.474Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1797033886296-6ivc6",
           "accountId": "acc_1796368548220_4iniy",
           "city": "Atlanta",

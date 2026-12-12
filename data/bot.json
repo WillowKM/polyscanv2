@@ -5153,6 +5153,27 @@
       },
       "trades": [
         {
+          "id": "1797035657450-rxgjc",
+          "accountId": "acc_1796123051430_91g5k",
+          "city": "Sao Paulo",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "31°C or higher",
+          "stake": 250,
+          "entryPriceCents": 90,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-12T00:34:17.450Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1797033862373-5yc7d",
           "accountId": "acc_1796123051430_91g5k",
           "city": "Los Angeles",
@@ -5227,14 +5248,15 @@
           "bracketLabel": "58-59°F",
           "stake": 250,
           "entryPriceCents": 91,
-          "status": "open",
+          "status": "WIN",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-11T11:34:17.743Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-12T00:34:17.300Z",
+          "profit": 24.7253,
+          "autoResolved": true
         },
         {
           "id": "1797002067585-6zowc",

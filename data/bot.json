@@ -6940,14 +6940,15 @@
           "bracketLabel": "27°C",
           "stake": 50,
           "entryPriceCents": 72,
-          "status": "open",
+          "status": "LOSS",
           "cashoutPriceCents": null,
           "scalpChainId": null,
           "qualifies": null,
           "edgePct": null,
           "openedAt": "2026-12-12T00:04:37.926Z",
-          "settledAt": null,
-          "profit": 0
+          "settledAt": "2026-12-12T11:19:18.145Z",
+          "profit": -50,
+          "autoResolved": true
         },
         {
           "id": "1797034460153-hass7",

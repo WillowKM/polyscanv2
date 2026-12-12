@@ -83,6 +83,27 @@
       },
       "trades": [
         {
+          "id": "1797075257534-44xx7",
+          "accountId": "acc_1795470147659_k4md5",
+          "city": "Sao Paulo",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "31°C or higher",
+          "stake": 1000,
+          "entryPriceCents": 89,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-12T11:34:17.534Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1797067157550-7swmj",
           "accountId": "acc_1795470147659_k4md5",
           "city": "Paris",

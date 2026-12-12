@@ -4238,6 +4238,27 @@
       },
       "trades": [
         {
+          "id": "1797041358023-z5c3v",
+          "accountId": "acc_1796122315603_zqdjo",
+          "city": "Madrid",
+          "code": null,
+          "strategy": null,
+          "side": "NO",
+          "market": "high",
+          "position": "higher",
+          "bracketLabel": "15°C or higher",
+          "stake": 121.62,
+          "entryPriceCents": 92,
+          "status": "open",
+          "cashoutPriceCents": null,
+          "scalpChainId": null,
+          "qualifies": null,
+          "edgePct": null,
+          "openedAt": "2026-12-12T02:09:18.023Z",
+          "settledAt": null,
+          "profit": 0
+        },
+        {
           "id": "1797033862039-w2iv9",
           "accountId": "acc_1796122315603_zqdjo",
           "city": "Paris",
